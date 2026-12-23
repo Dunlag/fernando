@@ -92,6 +92,10 @@
   text-transform: uppercase;
   color: var(--c-yellow);
   opacity: 0.7;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
 }
 .tool-card__body {
   display: flex;
@@ -109,6 +113,21 @@
   font-family: var(--font-body);
   font-size: 0.95rem;
   line-height: 1.5;
+}
+.tool-card__note,
+.work-card__note {
+  font-family: var(--font-condensed);
+  font-weight: 500;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  margin-top: 0.5rem;
+  opacity: 0.8;
+}
+.tool-card__noshot-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: 0.02em;
+  line-height: 1;
 }
 .tool-card__foot {
   display: flex;
@@ -169,7 +188,8 @@
   flex-wrap: wrap;
   gap: 0.6rem;
 }
-.work-agency__list a {
+.work-agency__list a,
+.work-agency__offline {
   display: flex;
   flex-direction: column;
   border: var(--border);
@@ -178,6 +198,10 @@
 .work-agency__list a:hover {
   background: var(--c-black);
   color: var(--c-yellow);
+}
+.work-agency__offline {
+  border-style: dashed;
+  opacity: 0.7;
 }
 .work-agency__name {
   font-family: var(--font-display);

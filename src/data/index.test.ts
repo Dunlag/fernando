@@ -4,8 +4,8 @@ import { DATA, PROJECTS_COMMON, TOOLS_COMMON, TOOL_COPY } from './index'
 
 describe('PROJECTS_COMMON', () => {
   it.each(PROJECTS_COMMON)('$id has a shot count the hover slideshow supports', ({ shots }) => {
-    // work-shots.css only defines keyframes for these counts
-    expect([2, 3, 5, 8]).toContain(shots.length)
+    // work-shots.css only defines keyframes for these counts; a single shot just stays still
+    expect([1, 2, 3, 5, 8]).toContain(shots.length)
   })
 
   it.each(PROJECTS_COMMON)('$id only references screenshots that exist', ({ shots }) => {

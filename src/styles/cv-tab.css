@@ -77,6 +77,9 @@
     transform: none;
     box-shadow: 4px 4px 0 var(--c-blue);
   }
+  .cv-tab--away:not(:focus-visible) {
+    transform: translateY(calc(100% + 1.5rem));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -33,14 +33,15 @@ root/
     store.ts              # Zustand store: lang + setLang (persisted as fp_prefs), cvOpen +
                            #   openCv/closeCv. Exports useStore, useLang() and useT() (copy for
                            #   the active language). Also keeps <html lang> in sync
-    data/index.ts          # single source of truth for all content and its types:
+    data/index.ts          # single source of truth for all content and its types (incl. DATA.<lang>.path:
+                           #   work experience and learning, rendered by Path.tsx):
                            #   PROJECTS_COMMON (project metadata), PROJECT_COPY (es/en
                            #   title+desc per project id), DATA.es / DATA.en (all other copy),
                            #   AGENCY, TOOLS_COMMON/TOOL_COPY, SERVICES, ACCENTS, CONTACT (email/GitHub/LinkedIn), CV_URL.
                            #   Types: Lang, Copy (shape every language must fill), Project,
                            #   ProjectId, RichPart, Stat
     components/            # one file per section (Navbar, Hero, Featured, Marquee, Work,
-                           #   Tools, Labs, Services, Stack, About, Cta, Footer) + Rich.tsx (renders
+                           #   Tools, Labs, Services, Stack, About, Path (experience + learning), Cta, Footer) + Rich.tsx (renders
                            #   the small inline-markup arrays used in copy, e.g. line breaks/em)
     hooks/                  # useFitText, useScrollHide
     lib/
@@ -77,10 +78,12 @@ Projects shown in the "Proyectos"/Work grid are **not** individual files — the
 
 1. Add an entry to the `PROJECTS` array (exported, typed, as `PROJECTS_COMMON`): `{ id, ref, year, url, repo, tags: [...], shots: [...] }`. Use the next two-digit `ref`. `repo` is optional (adds a "Código" chip linking to the source).
 2. Add a matching `id` key to **both** `PROJECT_COPY.es` and `PROJECT_COPY.en` with `{ title, desc }`. Missing either language is a compile error: `PROJECT_COPY` is typed by project id.
-3. Screenshots are required: put them in `public/assets/<project>/` as WebP and list them in `shots` as `A + "<project>/<file>.webp"`. The hover crossfade in `work-shots.css` only has keyframes for 2, 3, 5 or 8 shots — repeat one to reach a supported count. Convert PNG captures with:
+3. Screenshots are required: put them in `public/assets/<project>/` as WebP and list them in `shots` as `A + "<project>/<file>.webp"`. The hover crossfade in `work-shots.css` only has keyframes for 2, 3, 5 or 8 shots — repeat one to reach a supported count, or use a single shot (it stays still, no crossfade). Convert PNG captures with:
    `npx sharp-cli -i "public/assets/<project>/*.png" -o "{dir}" -f webp -q 78 resize 1200 --withoutEnlargement` and delete the PNGs.
 
-Agency work without a public repo goes in the `AGENCY` array instead (`name, year, url, tags`): it renders as one compact row under the grid, with no screenshots and no per-language copy.
+Agency work without a public repo goes in the `AGENCY` array instead (`name, year, url, tags`): it renders as one compact row under the grid, with no screenshots and no per-language copy. Leave `url` out when the client site is no longer online: the entry stays as plain text marked as offline.
+
+Projects and tools whose screenshot uses sample/simulated data or third-party map tiles carry an optional `note` in their copy (both languages), shown under the card — keep it when reusing a README screenshot.
 
 To add a Tools entry, use `TOOLS` (exported as `TOOLS_COMMON`): `id, stack, repo, repoPublic`. Add `{ title, problem }` to `TOOL_COPY.es` and `.en`. The code link only renders when `repoPublic` is true, so flipping a repo to public is one boolean. A tool with a public page (e.g. a marketplace listing) can set `url` instead: the whole card becomes the link; set `link` (the footer label, e.g. "Ver plugin") in both `TOOL_COPY` languages. Use `soon: true` for tools with no repo yet. `shot` (WebP in `public/assets/tools/`) is optional; a "screenshot pending" placeholder shows until it is set.
 

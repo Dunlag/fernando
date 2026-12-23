@@ -38,6 +38,7 @@ function WorkCard({ p, copy }: { p: Project; copy: ItemCopy }) {
           </a>
         )}
       </div>
+      {copy.note && <p className="work-card__note">{copy.note}</p>}
     </article>
   )
 }
@@ -68,10 +69,19 @@ export default function Work() {
           <ul className="work-agency__list">
             {AGENCY.map((a) => (
               <li key={a.name}>
-                <a href={a.url} target="_blank" rel="noopener noreferrer">
-                  <span className="work-agency__name">{a.name}</span>
-                  <span className="work-agency__meta">{[a.year, ...a.tags].filter(Boolean).join(' · ')}</span>
-                </a>
+                {a.url ? (
+                  <a href={a.url} target="_blank" rel="noopener noreferrer">
+                    <span className="work-agency__name">{a.name}</span>
+                    <span className="work-agency__meta">{[a.year, ...a.tags].filter(Boolean).join(' · ')}</span>
+                  </a>
+                ) : (
+                  <span className="work-agency__offline">
+                    <span className="work-agency__name">{a.name}</span>
+                    <span className="work-agency__meta">
+                      {[a.year, ...a.tags, t.work.agency.offline].filter(Boolean).join(' · ')}
+                    </span>
+                  </span>
+                )}
               </li>
             ))}
           </ul>

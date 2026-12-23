@@ -26,6 +26,8 @@ interface ExperimentBase {
 export interface ItemCopy {
   title: string
   desc: string
+  /** small print under the card: data/credit notices that must travel with a screenshot */
+  note?: string
 }
 
 export interface Service {
@@ -51,6 +53,12 @@ export interface Copy {
   nav: NavCopy
   cta: string
   cv: { tab: string; expanded: string; close: string }
+  path: {
+    eyebrow: string
+    heading: string
+    work: { label: string; items: { role: string; place: string; when: string; desc: string }[] }
+    learning: { label: string; items: { title: string; place: string; when: string }[] }
+  }
   menu: { open: string; close: string }
   mailSubject: string
   hero: {
@@ -65,7 +73,13 @@ export interface Copy {
   }
   featured: { title: RichPart[]; meta: string[]; cta: string }
   marquee: string[]
-  work: { heading: string; lead: RichPart[]; ctaLabel: string; code: string; agency: { heading: string; note: string } }
+  work: {
+    heading: string
+    lead: RichPart[]
+    ctaLabel: string
+    code: string
+    agency: { heading: string; note: string; offline: string }
+  }
   tools: { eyebrow: string; heading: string; desc: string; soon: string; code: string; noShot: string }
   labs: { eyebrow: string; heading: string; desc: string; open: string }
   services: { eyebrow: string; heading: string; statNum: string; statLabel: string; body: string }
@@ -169,6 +183,24 @@ const PROJECTS = [
       A + 'obrasHelen/obras-helen02.webp',
     ],
   },
+  {
+    id: 'sol-y-sombra',
+    ref: '04',
+    year: '2026.12',
+    url: 'https://dunlag.github.io/SolYSombra-codigo/',
+    repo: 'https://github.com/Dunlag/SolYSombra-codigo',
+    tags: ['Astro', 'React', 'TypeScript', 'MapLibre'],
+    shots: [A + 'solYSombra/sol-y-sombra01.webp'],
+  },
+  {
+    id: 'hue-to-ui',
+    ref: '05',
+    year: '2026.12',
+    url: 'https://dunlag.github.io/hue-to-ui/',
+    repo: 'https://github.com/Dunlag/hue-to-ui',
+    tags: ['HTML5', 'CSS3', 'JS', 'WCAG 2.2'],
+    shots: [A + 'hueToUi/hue-to-ui01.webp'],
+  },
 ] as const satisfies readonly ProjectBase[]
 
 export type ProjectId = (typeof PROJECTS)[number]['id']
@@ -177,15 +209,12 @@ export interface Project extends ProjectBase {
 }
 export const PROJECTS_COMMON: readonly Project[] = PROJECTS
 
-/** Agency work without a public repo: shown as one compact row, not as cards. Names are proper nouns, so no per-language copy. */
-export const AGENCY: readonly { name: string; year?: string; url: string; tags: readonly string[] }[] = [
+/** Agency work without a public repo: shown as one compact row, not as cards. Names are proper nouns, so no per-language copy.
+ *  url is omitted when the client site is no longer reachable: the row stays, as plain text. */
+export const AGENCY: readonly { name: string; year?: string; url?: string; tags: readonly string[] }[] = [
   { name: 'Pacífico Residences', year: '2025.08', url: 'https://pacificoresidences.com/', tags: ['PHP', 'CSS3', 'JS'] },
-  {
-    name: 'Puerto Narixa',
-    year: '2025.06',
-    url: 'https://gardenhomes.puertonarixa.com/',
-    tags: ['PHP', 'HTML5', 'CSS3'],
-  },
+  // gardenhomes.puertonarixa.com stopped resolving (DNS) on 2026-12-22; the root domain now hosts another promotion
+  { name: 'Puerto Narixa', year: '2025.06', tags: ['PHP', 'HTML5', 'CSS3'] },
   { name: 'Finca Avignon', year: '2025.07', url: 'https://fincaavignon.es/', tags: ['PHP', 'HTML5', 'CSS3'] },
   { name: 'Mipuf', year: '2025+', url: 'https://www.mipuf.es/', tags: ['PrestaShop', 'E-com'] },
   { name: 'Cenep', year: '2026.10', url: 'https://cenep.kodoo.es/', tags: ['Odoo', 'E-com'] },
@@ -193,7 +222,7 @@ export const AGENCY: readonly { name: string; year?: string; url: string; tags: 
   {
     name: 'Serenity Hills',
     year: '2026',
-    url: 'https://serenityhills.proyectosavanza.com/index.php',
+    url: 'https://serenityhills.proyectosavanza.com/',
     tags: ['PHP', 'HTML5', 'CSS3'],
   },
 ]
@@ -221,7 +250,27 @@ const TOOLS = [
     repoPublic: false,
   },
   { id: 'tesla', stack: 'GJS · GNOME Shell 50', repoPublic: false, soon: true },
-  { id: 'spotify-cli', stack: 'Ink · React · Node', repo: 'https://github.com/Dunlag/spotify-cli', repoPublic: false },
+  {
+    id: 'spotify-cli',
+    shot: A + 'tools/spotify-cli.webp',
+    stack: 'Ink · React · TypeScript',
+    repo: 'https://github.com/Dunlag/spotify-cli',
+    repoPublic: true,
+  },
+  {
+    id: 'colmena',
+    shot: A + 'tools/colmena.webp',
+    stack: 'TypeScript · Orca plugin',
+    repo: 'https://github.com/Dunlag/colmena',
+    repoPublic: true,
+  },
+  {
+    id: 'conversor-de-imagen',
+    shot: A + 'tools/conversor-de-imagen.webp',
+    stack: 'Rust · Tauri 2 · JS',
+    repo: 'https://github.com/Dunlag/conversor-de-imagen',
+    repoPublic: true,
+  },
   {
     id: 'sitio',
     shot: A + 'tools/sitio.webp',
@@ -253,7 +302,10 @@ export interface Tool extends ToolBase {
 export const TOOLS_COMMON: readonly Tool[] = TOOLS
 
 // Typed by id: a tool missing its copy in either language does not compile
-export const TOOL_COPY: Record<Lang, Record<ToolId, { title: string; problem: string; link?: string }>> = {
+export const TOOL_COPY: Record<
+  Lang,
+  Record<ToolId, { title: string; problem: string; link?: string; note?: string }>
+> = {
   es: {
     escrow: {
       title: 'ESCROW',
@@ -266,7 +318,20 @@ export const TOOL_COPY: Record<Lang, Record<ToolId, { title: string; problem: st
     },
     'spotify-cli': {
       title: 'spotify-cli',
-      problem: 'Spotify en la terminal, con la carátula incluida y todo desde el teclado.',
+      problem:
+        'Mando de Spotify para la terminal, con carátula, letra y todo desde el teclado. No reproduce audio: controla un dispositivo abierto (Premium).',
+      note: 'Captura con datos de ejemplo: canción, letra y API simuladas.',
+    },
+    colmena: {
+      title: 'Colmena',
+      problem:
+        'Plugin de Orca: grafo en vivo de mi montaje de agentes (bots, workers y automatizaciones) en varias máquinas.',
+      note: 'Captura con datos de ejemplo del repositorio (nombres ficticios), no de una instalación real.',
+    },
+    'conversor-de-imagen': {
+      title: 'Conversor de imagen',
+      problem: 'App de escritorio y CLI para comprimir, convertir y redimensionar imágenes por lotes en Linux.',
+      note: 'Captura de la interfaz con el motor simulado: imágenes, pesos y ahorro inventados.',
     },
     sitio: {
       title: 'sitio',
@@ -297,7 +362,19 @@ export const TOOL_COPY: Record<Lang, Record<ToolId, { title: string; problem: st
     },
     'spotify-cli': {
       title: 'spotify-cli',
-      problem: 'Spotify in the terminal, cover art included, all from the keyboard.',
+      problem:
+        "Spotify remote for the terminal, with cover art, lyrics and everything on the keyboard. It doesn't play audio: it drives an open device (Premium).",
+      note: 'Screenshot with sample data: song, lyrics and API are simulated.',
+    },
+    colmena: {
+      title: 'Colmena',
+      problem: 'Orca plugin: a live graph of my agent setup (bots, workers and automations) across several machines.',
+      note: 'Screenshot drawn from the repo sample data (made-up names), not a real install.',
+    },
+    'conversor-de-imagen': {
+      title: 'Image converter',
+      problem: 'Desktop app and CLI to compress, convert and resize images in batches on Linux.',
+      note: 'Screenshot of the UI running the simulated engine: images, sizes and savings are made up.',
     },
     sitio: {
       title: 'sitio',
@@ -363,6 +440,15 @@ export const PROJECT_COPY: Record<Lang, Record<ProjectId | ExperimentId, ItemCop
       title: 'Obras de Elena',
       desc: 'Web personal para que Elena publique y muestre sus obras. Proyecto real, en producción.',
     },
+    'sol-y-sombra': {
+      title: 'Sol y Sombra',
+      desc: 'Mapa de terrazas de Málaga: al sol o a la sombra según la hora y hasta cuándo. Prototipo con 110 pruebas, modelo aún sin validar en la calle.',
+      note: 'Mapa © colaboradores de OpenStreetMap (ODbL) · OpenFreeMap © OpenMapTiles · Terrazas: Ayuntamiento de Málaga',
+    },
+    'hue-to-ui': {
+      title: 'Hue to UI',
+      desc: 'Comprueba el contraste WCAG 2.2 de un par de colores, propone uno que cumpla AA y simula tres tipos de daltonismo.',
+    },
     'hover-dock': {
       title: 'Dock Hover',
       desc: 'Dock estilo macOS con animación de hover. Pure CSS + JS, sin frameworks.',
@@ -392,6 +478,15 @@ export const PROJECT_COPY: Record<Lang, Record<ProjectId | ExperimentId, ItemCop
     'obras-elena': {
       title: "Elena's Art",
       desc: 'Personal site where Elena publishes and showcases her artwork. Real project, in production.',
+    },
+    'sol-y-sombra': {
+      title: 'Sol y Sombra',
+      desc: 'Map of Málaga terraces: sun or shade by time of day, and until when. A prototype with 110 tests; the model is not yet validated on the street.',
+      note: 'Map © OpenStreetMap contributors (ODbL) · OpenFreeMap © OpenMapTiles · Terraces: Málaga City Council',
+    },
+    'hue-to-ui': {
+      title: 'Hue to UI',
+      desc: 'Checks the WCAG 2.2 contrast of a colour pair, suggests one that passes AA and simulates three kinds of colour blindness.',
     },
     'hover-dock': {
       title: 'Dock Hover',
@@ -467,10 +562,40 @@ export const DATA: Record<Lang, Copy> = {
     },
     cta: 'Contacto',
     cv: { tab: 'CV', expanded: 'Descargar CV', close: 'Cerrar' },
+    path: {
+      eyebrow: '↘ Trayectoria',
+      heading: 'EXPERIENCIA Y FORMACIÓN',
+      work: {
+        label: 'Trabajo',
+        items: [
+          {
+            role: 'Desarrollador frontend',
+            place: 'NetSolutions · agencia web, Málaga',
+            when: 'Desde marzo de 2024',
+            desc: 'Landings maquetadas desde Figma, sitios WordPress y tiendas PrestaShop para clientes, con atención al rendimiento, el SEO técnico y la accesibilidad.',
+          },
+        ],
+      },
+      learning: {
+        label: 'Aprendizaje',
+        items: [
+          {
+            title: 'FP Técnico Superior en Desarrollo de Aplicaciones Web (DAW)',
+            place: 'Cesur Málaga Este',
+            when: '2023–2025',
+          },
+          {
+            title: 'AI Engineering from Scratch',
+            place: 'aiengineeringfromscratch.com',
+            when: 'En curso, desde nov. 2026',
+          },
+        ],
+      },
+    },
     menu: { open: 'Abrir menú', close: 'Cerrar menú' },
     mailSubject: 'Contacto desde portfolio',
     hero: {
-      eyebrow: '↘ Frontend + herramientas/IA · Málaga, ES',
+      eyebrow: '↘ Desarrollador web en Málaga · React, TypeScript y PHP',
       title: ['DISEÑO WEBS', { br: true }, { em: 'imposibles' }, { br: true }, 'DE IGNORAR'],
       sub: 'Frontend que también construye herramientas, TUIs y flujos con IA. React, CSS y JavaScript en la web; Go y Node en la terminal. Código que se sigue entendiendo seis meses después.',
       btnPrimary: 'Ver proyectos',
@@ -507,15 +632,16 @@ export const DATA: Record<Lang, Copy> = {
       agency: {
         heading: 'Trabajo de agencia',
         note: 'Webs de cliente en PHP, WordPress y PrestaShop. Las desarrollo primero en local con Docker y luego las subo.',
+        offline: 'web ya no disponible',
       },
     },
     tools: {
       eyebrow: '↘ Taller',
       heading: 'HERRAMIENTAS',
-      desc: 'Lo que construyo cuando el problema no es una web: juegos, TUIs, CLIs y agentes. El código se verá según vaya puliéndolo.',
+      desc: 'Lo que construyo cuando el problema no es una web: juegos, TUIs, CLIs, apps de escritorio y agentes. Donde pone «Código», el repositorio es público.',
       soon: 'Próximamente',
       code: 'Código',
-      noShot: 'Captura pendiente',
+      noShot: 'En desarrollo · aún sin captura',
     },
     labs: {
       eyebrow: '↘ Patio de pruebas',
@@ -583,8 +709,8 @@ export const DATA: Record<Lang, Copy> = {
       colA: { label: 'Escríbeme' },
       colB: { label: 'Dónde', lines: ['Málaga / España', 'También en remoto'] },
       colC: { label: 'Redes' },
-      word1: 'FRONTEND',
-      word2: 'DEVELOPER',
+      word1: 'DESARROLLADOR',
+      word2: 'WEB',
       graffiti1: 'Hecho',
       graffiti2: 'a mano',
       legal: '© 2026 — Fernando Pinilla · Málaga, ES',
@@ -596,10 +722,40 @@ export const DATA: Record<Lang, Copy> = {
     nav: { work: 'Work', tools: 'Tools', labs: 'Labs', about: 'About', contact: 'Contact' },
     cta: 'Contact',
     cv: { tab: 'CV', expanded: 'Download CV', close: 'Close' },
+    path: {
+      eyebrow: '↘ Path',
+      heading: 'EXPERIENCE & EDUCATION',
+      work: {
+        label: 'Work',
+        items: [
+          {
+            role: 'Frontend developer',
+            place: 'NetSolutions · web agency, Málaga',
+            when: 'Since March 2024',
+            desc: 'Landing pages built from Figma, WordPress sites and PrestaShop stores for clients, with attention to performance, technical SEO and accessibility.',
+          },
+        ],
+      },
+      learning: {
+        label: 'Learning',
+        items: [
+          {
+            title: 'Higher Technician in Web Application Development (Spanish vocational degree, DAW)',
+            place: 'Cesur Málaga Este',
+            when: '2023–2025',
+          },
+          {
+            title: 'AI Engineering from Scratch',
+            place: 'aiengineeringfromscratch.com',
+            when: 'In progress, since Nov 2026',
+          },
+        ],
+      },
+    },
     menu: { open: 'Open menu', close: 'Close menu' },
     mailSubject: 'Contact from portfolio',
     hero: {
-      eyebrow: '↘ Frontend + tools/AI · Málaga, ES',
+      eyebrow: '↘ Web developer in Málaga · React, TypeScript and PHP',
       title: ['I BUILD SITES', { br: true }, { em: 'impossible' }, { br: true }, 'TO IGNORE'],
       sub: 'Frontend that also builds tools, TUIs and AI workflows. React, CSS and JavaScript on the web; Go and Node in the terminal. Code that still reads clean six months later.',
       btnPrimary: 'See projects',
@@ -636,15 +792,16 @@ export const DATA: Record<Lang, Copy> = {
       agency: {
         heading: 'Agency work',
         note: 'Client sites in PHP, WordPress and PrestaShop. I build them locally with Docker first, then ship them.',
+        offline: 'site no longer online',
       },
     },
     tools: {
       eyebrow: '↘ Workshop',
       heading: 'TOOLS',
-      desc: "What I build when the problem isn't a website: games, TUIs, CLIs and agents. The code goes up as I polish it.",
+      desc: "What I build when the problem isn't a website: games, TUIs, CLIs, desktop apps and agents. Where it says “Code”, the repo is public.",
       soon: 'Coming soon',
       code: 'Code',
-      noShot: 'Screenshot pending',
+      noShot: 'In progress · no screenshot yet',
     },
     labs: {
       eyebrow: '↘ Playground',
@@ -706,7 +863,7 @@ export const DATA: Record<Lang, Copy> = {
       colA: { label: 'Write me' },
       colB: { label: 'Where', lines: ['Málaga / Spain', 'Remote too'] },
       colC: { label: 'Social' },
-      word1: 'FRONTEND',
+      word1: 'WEB',
       word2: 'DEVELOPER',
       graffiti1: 'Hand',
       graffiti2: 'made',

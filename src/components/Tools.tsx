@@ -26,7 +26,12 @@ export default function Tools() {
                 {tool.shot ? (
                   <img src={tool.shot} alt={c.title} loading="lazy" decoding="async" />
                 ) : (
-                  <span className="tool-card__noshot">{t.tools.noShot}</span>
+                  <span className="tool-card__noshot">
+                    <span className="tool-card__noshot-title" aria-hidden="true">
+                      {c.title}
+                    </span>
+                    {t.tools.noShot}
+                  </span>
                 )}
               </div>
               <div className="tool-card__body">
@@ -40,6 +45,7 @@ export default function Tools() {
                   )}
                 </h3>
                 <p className="tool-card__problem">{c.problem}</p>
+                {c.note && <p className="tool-card__note">{c.note}</p>}
                 <div className="tool-card__foot">
                   <span className="tool-card__stack">{tool.stack}</span>
                   {tool.url ? (

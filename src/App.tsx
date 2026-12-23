@@ -15,6 +15,7 @@ import Labs from './components/Labs'
 import Services from './components/Services'
 import Stack from './components/Stack'
 import About from './components/About'
+import Path from './components/Path'
 import Cta from './components/Cta'
 import Footer from './components/Footer'
 
@@ -130,6 +131,7 @@ export default function App() {
       <Services />
       <Stack />
       <About />
+      <Path />
       <Cta />
       <Footer />
     </>
