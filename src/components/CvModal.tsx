@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import { gsap } from 'gsap'
 import { CV_URL } from '../data/index'
-import { useStore, useT } from '../store'
+import { useLang, useStore, useT } from '../store'
 
 interface Props {
   /** element the panel grows from and shrinks back to */
@@ -23,6 +23,7 @@ function originPoint(originEl: Element | null, panelEl: Element) {
 
 export default function CvModal({ originRef }: Props) {
   const t = useT()
+  const lang = useLang()
   const open = useStore((s) => s.cvOpen)
   const onClose = useStore((s) => s.closeCv)
   const backdropRef = useRef<HTMLDivElement>(null)
@@ -144,7 +145,7 @@ export default function CvModal({ originRef }: Props) {
           <span className="cv-modal__eyebrow">{t.hero.eyebrow}</span>
           <h2 className="cv-modal__title">FERNANDO PINILLA</h2>
           <p className="cv-modal__hint">{t.cv.expanded}</p>
-          <a className="btn-primary cv-modal__btn" href={CV_URL} download>
+          <a className="btn-primary cv-modal__btn" href={CV_URL[lang]} download>
             {t.cv.expanded} <span>↓</span>
           </a>
         </div>

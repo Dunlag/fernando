@@ -111,7 +111,11 @@ export interface Copy {
 
 const A = import.meta.env.BASE_URL + 'assets/'
 
-export const CV_URL = A + 'cv-fernando-pinilla.pdf'
+/** One CV PDF per language; the download button picks the one for the active language */
+export const CV_URL: Record<Lang, string> = {
+  es: A + 'cv-fernando-pinilla.pdf',
+  en: A + 'cv-fernando-pinilla-en.pdf',
+}
 
 export const CONTACT = {
   email: 'fernando.pinilla85@gmail.com',

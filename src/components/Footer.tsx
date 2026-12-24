@@ -1,8 +1,9 @@
 import { CONTACT, CV_URL } from '../data/index'
-import { useStore, useT } from '../store'
+import { useLang, useStore, useT } from '../store'
 
 export default function Footer() {
   const t = useT()
+  const lang = useLang()
   const openCv = useStore((s) => s.openCv)
   const f = t.footer
   return (
@@ -23,7 +24,7 @@ export default function Footer() {
           </li>
           <li>
             <a
-              href={CV_URL}
+              href={CV_URL[lang]}
               onClick={(e) => {
                 e.preventDefault()
                 openCv()

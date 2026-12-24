@@ -33,7 +33,7 @@ export default function Navbar() {
           </li>
           <li>
             <a
-              href={CV_URL}
+              href={CV_URL[lang]}
               onClick={(e) => {
                 e.preventDefault()
                 openCv()
@@ -86,7 +86,7 @@ export default function Navbar() {
             {t.nav.about}
           </a>
           <a
-            href={CV_URL}
+            href={CV_URL[lang]}
             onClick={(e) => {
               e.preventDefault()
               close()
