@@ -573,7 +573,7 @@ export const DATA: Record<Lang, Copy> = {
         label: 'Trabajo',
         items: [
           {
-            role: 'Desarrollador frontend',
+            role: 'Desarrollador web',
             place: 'NetSolutions · agencia web, Málaga',
             when: 'Desde marzo de 2024',
             desc: 'Landings maquetadas desde Figma, sitios WordPress y tiendas PrestaShop para clientes, con atención al rendimiento, el SEO técnico y la accesibilidad.',
@@ -733,7 +733,7 @@ export const DATA: Record<Lang, Copy> = {
         label: 'Work',
         items: [
           {
-            role: 'Frontend developer',
+            role: 'Web developer',
             place: 'NetSolutions · web agency, Málaga',
             when: 'Since March 2024',
             desc: 'Landing pages built from Figma, WordPress sites and PrestaShop stores for clients, with attention to performance, technical SEO and accessibility.',
