@@ -2,7 +2,7 @@
 
 [English](#english) · Español
 
-Mi portfolio como desarrollador frontend en Málaga: una sola página, bilingüe (ES/EN), con estética editorial (bordes gruesos, tipografía condensada y un color de acento que cambia en cada visita). Reúne proyectos web, herramientas de terminal y experimentos de interfaz, con el código de cada pieza enlazado cuando es público.
+Mi portfolio como desarrollador web en Málaga: una sola página, bilingüe (ES/EN), con estética editorial (bordes gruesos, tipografía condensada y un color de acento que cambia en cada visita). Reúne proyectos web, herramientas de terminal y experimentos de interfaz, con el código de cada pieza enlazado cuando es público.
 
 **Ver en vivo: <https://dunlag.github.io/fernando/>**
 
@@ -91,7 +91,7 @@ Cada push a `main` compila y publica en GitHub Pages con [`.github/workflows/dep
 
 [Español](#portfolio-de-fernando-pinilla) · English
 
-My portfolio as a frontend developer based in Málaga, Spain: a single-page, bilingual (ES/EN) site with a bold editorial look (thick borders, condensed display type and an accent colour that changes on every visit). It collects web projects, terminal tools and interface experiments, each linked to its code when the repository is public.
+My portfolio as a web developer based in Málaga, Spain: a single-page, bilingual (ES/EN) site with a bold editorial look (thick borders, condensed display type and an accent colour that changes on every visit). It collects web projects, terminal tools and interface experiments, each linked to its code when the repository is public.
 
 **Live: <https://dunlag.github.io/fernando/>**
 
