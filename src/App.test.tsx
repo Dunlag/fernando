@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import ProjectIndex from './components/ProjectIndex'
 import { pageCount } from './components/Sheet'
-import { AGENCY, DATA, newestFirst, PROJECT_COPY, PROJECTS_COMMON, type Project } from './data/index'
+import { AGENCY, DATA, newestFirst, PROJECT_COPY, TOOL_COPY, PROJECTS_COMMON, type Project } from './data/index'
 import { stop, togglePlay, useDemo } from './lib/demo'
 import { blocksFor } from './mural/topics'
 import { useStore } from './store'
@@ -202,6 +202,9 @@ describe('cards', () => {
     await go('#/trabajo/sol-y-sombra')
     expect(screen.getByText(PROJECT_COPY.es['sol-y-sombra'].note!)).toBeTruthy()
     await go('#/github/poplienzo')
+    expect(screen.getByRole('img', { name: `${DATA.es.alt.shot} Poplienzo` })).toBeTruthy()
+    expect(screen.getByText(TOOL_COPY.es.poplienzo.note!)).toBeTruthy()
+    await go('#/github/plugins-opencode')
     expect(screen.getByText(DATA.es.noShot)).toBeTruthy()
   })
 })

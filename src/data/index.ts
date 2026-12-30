@@ -315,7 +315,13 @@ const TOOLS = [
     url: 'https://plugins.omarchy.org/plugin.html?id=io.github.dunlag.autostart-workspaces',
     repoPublic: false,
   },
-  { id: 'poplienzo', stack: 'WordPress', url: 'https://wordpress.org/plugins/poplienzo/', repoPublic: false },
+  {
+    id: 'poplienzo',
+    shot: A + 'tools/poplienzo.webp',
+    stack: 'WordPress',
+    url: 'https://wordpress.org/plugins/poplienzo/',
+    repoPublic: false,
+  },
   {
     id: 'plugins-opencode',
     stack: 'JavaScript · OpenCode 2',
@@ -383,6 +389,7 @@ export const TOOL_COPY: Record<
       problem:
         'Plugin de WordPress que enseña una imagen de la biblioteca de medios en una ventana emergente centrada en la portada y la página de entradas, solo entre las fechas que elijas. No guarda cookies ni datos de visitantes.',
       link: 'Ver plugin',
+      note: 'Captura de su página en WordPress.org.',
     },
     'plugins-opencode': {
       title: 'Plugins de OpenCode',
@@ -436,6 +443,7 @@ export const TOOL_COPY: Record<
       problem:
         'WordPress plugin that shows one Media Library image in a centered popup on the homepage and posts page, only between the dates you choose. It stores no cookies or visitor data.',
       link: 'View plugin',
+      note: 'Screenshot of its WordPress.org page.',
     },
     'plugins-opencode': {
       title: 'OpenCode plugins',
@@ -662,7 +670,7 @@ export const DATA: Record<Lang, Copy> = {
         },
       ],
     },
-    noShot: 'En desarrollo · aún sin captura',
+    noShot: 'Sin captura',
     topics: {
       presentacion: {
         title: 'Hola, soy Fernando.',
@@ -919,7 +927,7 @@ export const DATA: Record<Lang, Copy> = {
         },
       ],
     },
-    noShot: 'In progress · no screenshot yet',
+    noShot: 'No screenshot',
     topics: {
       presentacion: {
         title: "Hi, I'm Fernando.",
