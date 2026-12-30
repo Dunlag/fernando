@@ -1,0 +1,223 @@
+// Layout and behaviour checks on the built site (real CSP): `npm run build && npm run check:layout`.
+// Needs a local Chrome or Chromium; point CHROME at it if it is not /usr/bin/google-chrome-stable.
+import { mkdirSync, readFileSync } from 'node:fs'
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+const server = await preview({ preview: { port: 4274 }, logLevel: 'silent' })
+const BASE = server.resolvedUrls.local[0]
+const OUT = process.env.OUT // set it to keep screenshots
+if (OUT) mkdirSync(OUT, { recursive: true })
+const sizes = [
+  [1440, 900],
+  [1366, 768],
+  [768, 1024],
+  [390, 844],
+  [320, 568],
+  [844, 390],
+]
+const data = readFileSync('src/data/index.ts', 'utf8')
+const ids = (name) =>
+  [
+    ...data
+      .split(`const ${name} = [`)[1]
+      .split('] as const')[0]
+      .matchAll(/\bid: '([^']+)'/g),
+  ].map((m) => m[1])
+const topics = [
+  ...data
+    .split('export type TopicId =')[1]
+    .split('export interface')[0]
+    .matchAll(/'([^']+)'/g),
+].map((m) => m[1])
+const routes = [
+  '',
+  ...topics,
+  ...ids('PROJECTS').map((id) => 'trabajo/' + id),
+  ...ids('TOOLS').map((id) => 'github/' + id),
+]
+const shots = new Set([
+  '',
+  'trabajo',
+  'contacto',
+  'github',
+  'stack',
+  'trayectoria',
+  'trabajo/sol-y-sombra',
+  'github/poplienzo',
+  'pocket-tape',
+])
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME || '/usr/bin/google-chrome-stable',
+  headless: true,
+})
+const problems = []
+for (const [w, h] of sizes)
+  for (const lang of ['es', 'en']) {
+    const context = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' })
+    await context.addInitScript((l) => {
+      if (!localStorage.getItem('fp_prefs'))
+        localStorage.setItem('fp_prefs', JSON.stringify({ state: { lang: l }, version: 0 }))
+    }, lang)
+    const page = await context.newPage()
+    const tag = `${w}x${h}-${lang}`
+    page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(`${tag} console: ${m.text()}`))
+    page.on('pageerror', (e) => problems.push(`${tag} pageerror: ${e.message}`))
+    page.on('requestfailed', (r) => problems.push(`${tag} failed: ${r.url()}`))
+    page.on(
+      'request',
+      (r) =>
+        !r.url().startsWith('http://localhost') &&
+        !r.url().startsWith('data:') &&
+        problems.push(`${tag} external: ${r.url()}`),
+    )
+    await page.goto(BASE)
+    for (const route of routes) {
+      // back to the wall first, so every view opens from its own home panel
+      await page.evaluate(() => {
+        location.hash = ''
+      })
+      await page.waitForFunction(() => !document.querySelector('.spread'))
+      await page.evaluate((r) => {
+        location.hash = r ? '#/' + r : ''
+      }, route)
+      await page.evaluate(() => document.fonts.ready)
+      await page.waitForTimeout(120)
+      const found = await page.evaluate(() => {
+        const out = []
+        const d = document.documentElement
+        if (d.scrollWidth > innerWidth || d.scrollHeight > innerHeight || scrollX || scrollY)
+          out.push(`scroll ${d.scrollWidth}x${d.scrollHeight}`)
+        const texts = (el) => {
+          const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT),
+            res = []
+          for (let n; (n = w.nextNode());) {
+            if (!n.textContent.trim() || n.parentElement.closest('.sr-only')) continue
+            const r = document.createRange()
+            r.selectNodeContents(n)
+            for (const rect of r.getClientRects()) res.push([n.textContent.trim().slice(0, 30), rect])
+          }
+          return res
+        }
+        const spread = document.querySelector('.spread')
+        const cells = spread ? spread.querySelectorAll('.back:not(.back--blank)') : document.querySelectorAll('.tile')
+        for (const c of cells) {
+          // photos and the home tiles' transformed type overflow on purpose; content cells must not scroll
+          if (spread && (c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight + 1))
+            out.push(
+              `overflow in ${c.dataset.area} ${c.scrollWidth - c.clientWidth}w ${c.scrollHeight - c.clientHeight}h`,
+            )
+          const box = c.getBoundingClientRect()
+          const slack = c.matches('.tile--years, .tile--work, .tile--hello') ? 11 : 1
+          for (const [t, r] of texts(c))
+            if (
+              r.left < box.left - 1 ||
+              r.right > box.right + 1 ||
+              r.top < box.top - slack ||
+              r.bottom > box.bottom + slack
+            )
+              out.push(
+                `cut in cell ${c.dataset.area} "${t}" ${Math.round(r.right - box.right)}r ${Math.round(r.bottom - box.bottom)}b ${Math.round(box.left - r.left)}l ${Math.round(box.top - r.top)}t`,
+              )
+          for (const el of c.querySelectorAll(
+            'a,button,input,textarea,img,svg.back-svg,.pads,.stepper,.landings,.field',
+          )) {
+            const r = el.getBoundingClientRect()
+            if (
+              el.tagName !== 'IMG' &&
+              (r.bottom > box.bottom + 1 || r.top < box.top - 1 || r.right > box.right + 1 || r.left < box.left - 1)
+            )
+              out.push(`cut control in ${c.dataset.area} <${el.tagName}> ${el.textContent.trim().slice(0, 20)}`)
+          }
+        }
+        if (spread) {
+          const prose = spread.querySelector('.prose'),
+            p = prose.getBoundingClientRect()
+          for (const [t, r] of texts(prose))
+            if (r.bottom > p.bottom + 1.5) out.push(`prose cut bottom "${t}" ${Math.round(r.bottom - p.bottom)}`)
+          for (const el of prose.querySelectorAll('img,a')) {
+            const r = el.getBoundingClientRect()
+            if (r.bottom > p.bottom + 1.5) out.push(`prose el cut ${el.tagName} ${Math.round(r.bottom - p.bottom)}`)
+          }
+          const sheet = spread.querySelector('.sheet').getBoundingClientRect()
+          for (const [t, r] of texts(spread.querySelector('.sheet-foot')))
+            if (r.right > sheet.right || r.bottom > sheet.bottom) out.push(`foot cut "${t}"`)
+        } else {
+          const sw = document.querySelector('.col-1 > .lang-switch').getBoundingClientRect()
+          for (const [t, r] of texts(document.querySelector('.tile--intro')))
+            if (r.left < sw.right && r.right > sw.left && r.top < sw.bottom - 6 && r.bottom > sw.top)
+              out.push(`lang switch overlaps "${t}"`)
+        }
+        return out
+      })
+      found.forEach((f) => problems.push(`${tag} #/${route}: ${f}`))
+      if (OUT && shots.has(route))
+        await page.screenshot({ path: `${OUT}/${tag}-${route.replace('/', '_') || 'mural'}.png` })
+    }
+    await context.close()
+  }
+
+// Keyboard, focus, Escape, Back, pages, audio and both motion settings
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion })
+  await page.addInitScript(() => {
+    const Real = window.AudioContext
+    window.contexts = []
+    window.AudioContext = class extends Real {
+      constructor() {
+        super()
+        window.contexts.push(this)
+      }
+    }
+  })
+  page.on(
+    'console',
+    (m) => ['error', 'warning'].includes(m.type()) && problems.push(`${reducedMotion} console: ${m.text()}`),
+  )
+  page.on('pageerror', (e) => problems.push(`${reducedMotion} pageerror: ${e.message}`))
+  const check = async (name, fn) => {
+    try {
+      await page.waitForFunction(fn, null, { timeout: 4000 })
+    } catch {
+      problems.push(`${reducedMotion}: ${name}`)
+    }
+  }
+  const covered = () => document.querySelector('.wall--covered') && document.activeElement?.closest('.back--selected')
+  const onWall = () => !document.querySelector('.spread') && !document.querySelector('.wall').inert
+  await page.goto(BASE)
+  await page.waitForTimeout(2000)
+  await check('intro cover is removed', () => !document.querySelector('.intro-cover'))
+  await page.focus('.tile[data-area="stack"]')
+  await page.keyboard.press('Enter')
+  await check('Enter opens, covers the wall and focuses Close', covered)
+  await page.keyboard.press('Escape')
+  await check('Escape closes', onWall)
+  await check('focus returns to the panel', () => document.activeElement?.dataset.area === 'stack')
+  await page.keyboard.press('Enter')
+  await check('reopens', covered)
+  await page.goBack()
+  await check('Back closes', onWall)
+  await page.click('.tile[data-area="work"]')
+  await check('opens by click', covered)
+  await check('index has pages', () => document.querySelector('.pager-count')?.textContent.startsWith('1 /'))
+  await page.keyboard.press('ArrowRight')
+  await check('arrow turns the page', () => document.querySelector('.pager-count').textContent.startsWith('2 /'))
+  await page.click('.back--selected button')
+  await check('Close button closes', onWall)
+  await page.click('.tile[data-area="tape"]')
+  await check('opens the sequencer', covered)
+  await page.click('.back .pill[aria-pressed]')
+  await check('audio runs', () => window.contexts[0]?.state === 'running')
+  await page.keyboard.press('Escape')
+  await check('audio stops on leaving', () => window.contexts[0].state === 'closed')
+  await page.close()
+}
+await browser.close()
+await server.close()
+process.exitCode = problems.length ? 1 : 0
+console.log(problems.length, 'problems')
+const seen = {}
+for (const p of problems) {
+  const k = p.replace(/^\S+-(es|en) /, '').replace(/-?\d+/g, 'N')
+  ;(seen[k] ||= []).push(p)
+}
+for (const v of Object.values(seen).slice(0, 70)) console.log(v.length > 1 ? `[x${v.length}] ` : '', v[0])

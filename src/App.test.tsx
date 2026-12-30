@@ -3,8 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import ProjectIndex from './components/ProjectIndex'
 import { pageCount } from './components/Sheet'
-import { AGENCY, DATA, PROJECTS_COMMON, type Project } from './data/index'
+import { AGENCY, DATA, newestFirst, PROJECT_COPY, PROJECTS_COMMON, type Project } from './data/index'
 import { stop, togglePlay, useDemo } from './lib/demo'
+import { blocksFor } from './mural/topics'
 import { useStore } from './store'
 
 const spread = () => document.querySelector('.spread')
@@ -24,7 +25,7 @@ describe('addresses', () => {
     await go('#/trabajo')
     expect(spread()?.getAttribute('aria-label')).toBe('Trabajo selecto')
     await go(`#/trabajo/${PROJECTS_COMMON[1].id}`)
-    expect(spread()?.getAttribute('aria-label')).toBe('Toldos Venecianos')
+    expect(spread()?.getAttribute('aria-label')).toBe(PROJECT_COPY.es[PROJECTS_COMMON[1].id].title)
     await go('#/no-existe')
     expect(spread()).toBeNull()
   })
@@ -51,6 +52,27 @@ describe('addresses', () => {
     render(<App />)
     expect(spread()?.getAttribute('aria-label')).toBe('Di hola')
   })
+})
+
+it('puts the open view in the tab title, in the active language', async () => {
+  document.title = 'Base'
+  render(<App />)
+  await go('#/trabajo')
+  expect(document.title).toBe('Trabajo selecto · Fernando Pinilla')
+  act(() => useStore.getState().setLang('en'))
+  expect(document.title).toBe('Selected work · Fernando Pinilla')
+  await go('#/github/spotify-cli')
+  expect(document.title).toBe('spotify-cli · Fernando Pinilla')
+  await go('')
+  expect(document.title).toBe('Base')
+})
+
+it('lists projects newest first, and the work panel shows their shots in that order', () => {
+  const years = ['2026', '2026.02', '2027.01', '2026.12', '2026.02'].map((year, i) => ({ year, i }))
+  expect(newestFirst(years).map((p) => p.i)).toEqual([2, 3, 1, 4, 0])
+  expect(PROJECTS_COMMON).toEqual(newestFirst(PROJECTS_COMMON))
+  const shots = blocksFor({ topic: 'trabajo' }, 'es').flatMap((b) => (b.type === 'photo' ? [b.src] : []))
+  expect(shots.slice(0, 3)).toEqual(PROJECTS_COMMON.slice(0, 3).map((p) => p.shots[0]))
 })
 
 it('names panels with visible text by that text', () => {

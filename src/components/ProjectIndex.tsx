@@ -18,6 +18,7 @@ export default function ProjectIndex({ projects = PROJECTS_COMMON }: { projects?
             <span className="entry-meta">
               {p.year} · {p.tags.join(' · ')}
             </span>
+            {PROJECT_COPY[lang][p.id]?.note && <span className="entry-note">{PROJECT_COPY[lang][p.id].note}</span>}
           </li>
         ))}
       </ol>

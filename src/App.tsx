@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Spread from './components/Spread'
 import Wall from './components/Wall'
 import { runIntro } from './lib/intro'
+import { viewTitle } from './mural/topics'
+import { useLang } from './store'
 import { HOME, parseHash, useHash, type Route } from './mural/route'
 
 interface View {
@@ -23,6 +25,14 @@ export default function App() {
     setView({ hash, route, s: view?.s ?? HOME[route.topic], animate: true })
   }
   const onClosed = useCallback(() => setView(null), [])
+
+  // the tab names the open panel in the active language, and goes back to the page title on the wall
+  const lang = useLang()
+  const pageTitle = useRef(document.title)
+  const panelTitle = route && viewTitle(route, lang)
+  useEffect(() => {
+    document.title = panelTitle ? `${panelTitle} · Fernando Pinilla` : pageTitle.current
+  }, [panelTitle])
 
   const deepLink = useRef(view !== null)
   useEffect(() => {

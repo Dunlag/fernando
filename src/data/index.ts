@@ -130,7 +130,7 @@ export const CV_URL: Record<Lang, string> = {
 }
 
 /** Personal figures that go stale: change them here and nowhere else */
-export const FIGURES = { citiesThisYear: 10, spotifyMinutes: 23957 }
+export const FIGURES = { year: 2026, citiesVisited: 9, spotifyMinutes: 34387 }
 
 export const CONTACT = {
   email: 'fernando.pinilla85@gmail.com',
@@ -217,7 +217,11 @@ export type ProjectId = (typeof PROJECTS)[number]['id']
 export interface Project extends ProjectBase {
   id: ProjectId
 }
-export const PROJECTS_COMMON: readonly Project[] = PROJECTS
+/** Newest first by `year` ('2026.05', or just '2026', which goes after its dated months); ties keep the data order */
+export const newestFirst = <T extends { year: string }>(items: readonly T[]) =>
+  [...items].sort((a, b) => b.year.localeCompare(a.year))
+
+export const PROJECTS_COMMON: readonly Project[] = newestFirst<Project>(PROJECTS)
 
 /** Agency work without a public repo: shown as one compact row, not as cards. Names are proper nouns, so no per-language copy.
  *  url is omitted when the client site is no longer reachable: the row stays, as plain text. */
@@ -664,7 +668,12 @@ export const DATA: Record<Lang, Copy> = {
           'Hago frontend con HTML, CSS y JavaScript, cuidando el rendimiento, la accesibilidad y el SEO sin dármelas de gurú de nada. Lo que me importa: que la web vaya fina y que el código siga teniendo sentido cuando vuelvo a él meses después. Desde Málaga y casi siempre en remoto.',
         ],
         links: ['Pocket Tape', 'Fuera del reloj'],
-        facts: ['Londres → Málaga', `${spotify('es-ES')} min Spotify`, 'Star Wars 6→11', 'Sin segundas tomas'],
+        facts: [
+          'Londres → Málaga',
+          `${spotify('es-ES')} min Spotify en ${FIGURES.year}`,
+          'Star Wars 6→11',
+          'Sin segundas tomas',
+        ],
       },
       oficio: {
         title: 'Qué hago',
@@ -702,7 +711,7 @@ export const DATA: Record<Lang, Copy> = {
       },
       trabajo: {
         title: 'Trabajo selecto',
-        article: ['Producto real, en producción — de la idea al deploy.'],
+        article: ['Proyectos reales, prototipos y recreaciones — de la idea al deploy.'],
         links: ['Contacto'],
         facts: [],
       },
@@ -772,10 +781,10 @@ export const DATA: Record<Lang, Copy> = {
           'Llevo años creando experiencias — antes en directo entre mesas de sonido, escenarios y platós de televisión en Londres; ahora desde el navegador en Málaga.',
           'Mesa de sonido en directo|Años trabajando con directo, cine y publicidad donde una sola caída no tenía repetición.',
           'Patio de pruebas (Labs)|Tres experimentos sueltos: un dock con hover, una 404 con Canvas y un menú que se abre y se cierra. Sin frameworks, solo HTML, CSS y JS.',
-          `Otros intereses|${FIGURES.citiesThisYear} ciudades visitadas este año, ${spotify('es-ES')} minutos de música en Spotify, vídeos animados hechos con código en el canal AskPloc y mi orden sagrado de Star Wars: 6, 7, 8, 1, 2, 3, 9, 10, 11.`,
+          `Otros intereses|${FIGURES.citiesVisited} ciudades visitadas en ${FIGURES.year}, ${spotify('es-ES')} minutos de música en Spotify en ${FIGURES.year}, vídeos animados hechos con código en el canal AskPloc y mi orden sagrado de Star Wars: 6, 7, 8, 1, 2, 3, 9, 10, 11.`,
         ],
         links: [],
-        facts: [`${FIGURES.citiesThisYear} ciudades`],
+        facts: [`${FIGURES.citiesVisited} ciudades en ${FIGURES.year}`],
       },
       contacto: {
         title: 'Di hola',
@@ -909,7 +918,12 @@ export const DATA: Record<Lang, Copy> = {
           'I build frontend with HTML, CSS and JavaScript, keeping an eye on performance, accessibility and SEO without acting like some kind of guru. What matters to me: the site runs smooth and the code still makes sense when I come back to it months later. From Málaga, mostly remote.',
         ],
         links: ['Pocket Tape', 'Off the clock'],
-        facts: ['London → Málaga', `${spotify('en-US')} Spotify min`, 'Star Wars 6→11', 'No second takes'],
+        facts: [
+          'London → Málaga',
+          `${spotify('en-US')} Spotify min in ${FIGURES.year}`,
+          'Star Wars 6→11',
+          'No second takes',
+        ],
       },
       oficio: {
         title: 'What I do',
@@ -947,7 +961,7 @@ export const DATA: Record<Lang, Copy> = {
       },
       trabajo: {
         title: 'Selected work',
-        article: ['Real, shipped product — from idea to deploy.'],
+        article: ['Real projects, prototypes and recreations — from idea to deploy.'],
         links: ['Contact'],
         facts: [],
       },
@@ -1017,10 +1031,10 @@ export const DATA: Record<Lang, Copy> = {
           "I've spent years crafting experiences — first live among mixing desks, stages and TV studios in London; now from the browser in Málaga.",
           'Live sound|Years of live, film and advertising work where a single dropout had no retake.',
           'Playground (Labs)|Three loose experiments: a hover dock, a Canvas 404 and a menu that opens and closes. No frameworks, just HTML, CSS and JS.',
-          `Other interests|${FIGURES.citiesThisYear} cities visited this year, ${spotify('en-US')} minutes of music on Spotify, code-animated videos on the AskPloc channel and my sacred Star Wars order: 6, 7, 8, 1, 2, 3, 9, 10, 11.`,
+          `Other interests|${FIGURES.citiesVisited} cities visited in ${FIGURES.year}, ${spotify('en-US')} minutes of music on Spotify in ${FIGURES.year}, code-animated videos on the AskPloc channel and my sacred Star Wars order: 6, 7, 8, 1, 2, 3, 9, 10, 11.`,
         ],
         links: [],
-        facts: [`${FIGURES.citiesThisYear} cities`],
+        facts: [`${FIGURES.citiesVisited} cities in ${FIGURES.year}`],
       },
       contacto: {
         title: 'Say hi',
