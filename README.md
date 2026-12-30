@@ -6,7 +6,7 @@ Mi portfolio como desarrollador web en Málaga: un mural a pantalla completa de 
 
 **Ver en vivo: <https://dunlag.github.io/fernando/>**
 
-![Portada del portfolio: mural de paneles de colores con el nombre, fotografías, «Trabajo selecto», Stack, GitHub con un código QR y «Di hola»](docs/captura.png)
+![Portada del portfolio: mural de paneles de colores con el nombre, fotografías, «Trabajo selecto», Stack, GitHub con un código QR y «Di hola»](docs/captura.webp)
 
 *Captura de la versión local (1280 × 800, 30/12/2026).*
 
@@ -71,7 +71,7 @@ My portfolio as a web developer based in Málaga, Spain: a bilingual (ES/EN) ful
 
 **Live: <https://dunlag.github.io/fernando/>**
 
-![Portfolio home: a wall of coloured panels with the name, photos, selected work, stack, GitHub with a QR code and a say-hi panel](docs/captura.png)
+![Portfolio home: a wall of coloured panels with the name, photos, selected work, stack, GitHub with a QR code and a say-hi panel](docs/captura.webp)
 
 *Screenshot of the local build (1280 × 800, 2026-12-30).*
 
