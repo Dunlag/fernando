@@ -167,6 +167,15 @@ for (const [w, h] of sizes)
           for (const [t, r] of texts(document.querySelector('.tile--intro')))
             if (r.left < sw.right && r.right > sw.left && r.top < sw.bottom - 6 && r.bottom > sw.top)
               out.push(`lang switch overlaps "${t}"`)
+          // the cats sit on the PINILLA line, inside their tile
+          const name = document.querySelector('.intro-big')
+          const range = document.createRange()
+          range.selectNodeContents([...name.childNodes].find((n) => n.textContent === 'PINILLA'))
+          const line = range.getBoundingClientRect()
+          const mark = name.querySelector('.brand-mark').getBoundingClientRect()
+          const tile = name.closest('.tile').getBoundingClientRect()
+          if (mark.left < line.right || mark.right > tile.right || mark.top < line.top || mark.bottom > line.bottom)
+            out.push(`mark off the name line ${Math.round(mark.right - tile.right)}r`)
         }
         return out
       })
@@ -304,6 +313,80 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   await page.waitForTimeout(300)
   if (await page.$('.ascii-overlay, .intro-cover')) problems.push(`${reducedMotion}: entrance on a direct link`)
   await page.close()
+}
+// Panel animations: each one starts on hover and leaves its tile exactly as it was
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+]) {
+  const page = await browser.newPage({ viewport: { width, height } })
+  const tag = `${width}x${height} animation`
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(`${tag} console: ${m.text()}`))
+  page.on('pageerror', (e) => problems.push(`${tag} pageerror: ${e.message}`))
+  await page.goto(BASE)
+  await page.waitForSelector('.ascii-overlay', { state: 'attached' })
+  await page.keyboard.press('Shift')
+  await page.waitForSelector('.ascii-overlay, .intro-cover', { state: 'detached' })
+  await page.evaluate(() => document.fonts.ready)
+  // every box inside the tile, and how far the project count is from the centre of its circle
+  const rest = (area) =>
+    page.evaluate((a) => {
+      const tile = document.querySelector(`.tile[data-area="${a}"]`)
+      const boxes = [tile, ...tile.querySelectorAll('*:not(.fx-ring)')].map((el) => {
+        const r = el.getBoundingClientRect()
+        return [r.x, r.y, r.width, r.height].map(Math.round).join()
+      })
+      const circle = tile.querySelector('.circle')
+      let off = 0
+      if (circle) {
+        const range = document.createRange()
+        range.selectNodeContents(circle)
+        const t = range.getBoundingClientRect()
+        const c = circle.getBoundingClientRect()
+        off = Math.max(
+          Math.abs(t.x + t.width / 2 - c.x - c.width / 2),
+          Math.abs(t.y + t.height / 2 - c.y - c.height / 2),
+        )
+      }
+      return { boxes: boxes.join(' '), off }
+    }, area)
+  const areas = await page.$$eval('.wall .tile', (tiles) => tiles.map((t) => t.dataset.area))
+  for (const area of areas) {
+    const tile = page.locator(`.tile[data-area="${area}"]`)
+    const shot = (name) => OUT && tile.screenshot({ path: `${OUT}/anim-${width}x${height}-${area}-${name}.png` })
+    await page.mouse.move(-1, -1)
+    const before = await rest(area)
+    await shot('1-before')
+    await tile.hover({ position: { x: 4, y: 4 } })
+    if (!(await tile.evaluate((el) => el.classList.contains('play')))) problems.push(`${tag} ${area}: does not start`)
+    if (OUT) await page.waitForTimeout(350)
+    await shot('2-during')
+    await page.mouse.move(-1, -1)
+    await page.waitForFunction(() => !document.querySelector('.tile.play'), null, { timeout: 4000 })
+    // the tail gesture eases back after the pointer leaves
+    await page.waitForTimeout(700)
+    const after = await rest(area)
+    await shot('3-after')
+    if (after.boxes !== before.boxes) problems.push(`${tag} ${area}: something moved`)
+    if (before.off > 1 || after.off > 1) problems.push(`${tag} ${area}: count off centre ${before.off} ${after.off}`)
+  }
+  await page.focus('.tile[data-area="name"]')
+  await page.keyboard.press('Tab')
+  if (!(await page.$('.tile:focus-visible.play'))) problems.push(`${tag}: keyboard focus does not start it`)
+  await page.close()
+}
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  const page = await context.newPage()
+  await page.goto(BASE)
+  const turn = await page.waitForSelector('.tile.play', { timeout: 12000 }).catch(() => null)
+  if (!turn) problems.push('touch: no turns')
+  if (await page.$('.ascii-overlay, .intro-cover')) problems.push('touch: turn during the entrance')
+  // a tap on a cell that opens nothing would also do: dispatch one without opening a panel
+  await page.dispatchEvent('.wall', 'pointerdown')
+  await page.waitForTimeout(9000)
+  if (await page.$('.tile.play')) problems.push('touch: turns resume after a touch')
+  await context.close()
 }
 {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
