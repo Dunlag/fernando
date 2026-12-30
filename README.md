@@ -13,6 +13,7 @@ Mi portfolio como desarrollador web en Málaga: un mural a pantalla completa de 
 ## Qué encontrarás
 
 - **Proyectos y herramientas:** índice paginado y ficha a pantalla completa con captura, problema, tecnologías, demo y código; se recorren con botones o con ← → y Esc.
+- **Mural vivo:** cada panel tiene su propia animación al pasar el ratón o enfocarlo con el teclado; sin ratón se turnan hasta el primer toque.
 - **Demos:** secuenciador de ocho pasos (Web Audio), forma de onda y física de un rebote.
 - **Contacto y CV:** formulario que abre tu app de correo, y CV en PDF en cada idioma.
 - **Direcciones:** cada panel y ficha tiene la suya (`#/trabajo`, `#/trabajo/<id>`, `#/github/<id>`); Atrás vuelve.
@@ -78,6 +79,7 @@ My portfolio as a web developer based in Málaga, Spain: a bilingual (ES/EN) ful
 ### What is on the page
 
 - **Projects and tools:** paged index and full-screen card with screenshot, problem, technologies, demo and code; browse with buttons or ← → and Esc.
+- **Living wall:** every panel has its own animation on mouse hover or keyboard focus; without a mouse they take turns until the first touch.
 - **Demos:** an eight-step sequencer (Web Audio), a waveform and bounce physics.
 - **Contact and CV:** a form that opens your mail app, and a PDF résumé per language.
 - **Addresses:** every panel and card has its own (`#/trabajo`, `#/trabajo/<id>`, `#/github/<id>`); Back works.

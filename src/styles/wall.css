@@ -203,7 +203,8 @@ input, textarea, a {
   margin-top: min(5cqw, 8cqh);
 }
 
-.tile > span:not(.cut):last-child {
+/* the last text of the tile, even with decorative pieces after it */
+.tile > span:not(.cut):nth-last-child(1 of :not(.fx)) {
   margin-bottom: min(5cqw, 8cqh);
 }
 
@@ -431,24 +432,6 @@ input, textarea, a {
   opacity: 0;
 }
 
-.tile--github:is(:hover, :focus-visible) .qr-scan {
-  animation: scan 2.4s cubic-bezier(0.6, 0, 0.2, 1) infinite;
-}
-
-@keyframes scan {
-  15%,
-  85% {
-    opacity: 0.9;
-  }
-  from {
-    transform: translateY(-10%);
-  }
-  to {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-}
-
 /* 10 years */
 .years-big {
   width: 90%;
@@ -474,39 +457,392 @@ input, textarea, a {
   line-height: 1.04;
 }
 
-/* Hover-capable pointer transitions only */
-@media (hover: hover) and (pointer: fine) {
-  .tile {
-    transition: filter 0.25s ease;
+/* Panel animations: a tile has .play only while its own one runs (lib/useTileFx.ts) */
+.fx {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  font-style: normal;
+}
+
+.years-big {
+  font-variant-numeric: tabular-nums;
+}
+
+/* about: the camera focuses and shoots */
+.fx-frame {
+  inset: 10%;
+  border: 3px solid var(--paper);
+  opacity: 0;
+  clip-path: polygon(
+    0 0, 22% 0, 22% 3px, 3px 3px, 3px 22%, 0 22%, 0 78%, 3px 78%, 3px calc(100% - 3px), 22% calc(100% - 3px), 22% 100%,
+    0 100%, 0 0, 100% 0, 100% 100%, 78% 100%, 78% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px),
+    calc(100% - 3px) 78%, 100% 78%, 100% 22%, calc(100% - 3px) 22%, calc(100% - 3px) 3px, 78% 3px, 78% 0
+  );
+}
+
+.fx-flash {
+  inset: 0;
+  background: var(--paper);
+  opacity: 0;
+}
+
+/* craft: an editor caret types at the end of the text */
+.fx-caret {
+  display: inline-block;
+  width: 0.09em;
+  height: 1em;
+  margin-left: 0.06em;
+  vertical-align: -0.12em;
+  background: currentColor;
+  opacity: 0;
+}
+
+.fx-select {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* pocket tape: VU meters over the desk */
+.fx-vu {
+  left: 6%;
+  right: 6%;
+  bottom: 6%;
+  height: 38%;
+  display: flex;
+  gap: 4%;
+  align-items: flex-end;
+}
+
+.fx-vu i {
+  flex: 1;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(to top, var(--accent-3) 0 60%, var(--accent-1) 60% 82%, var(--accent-4) 82%);
+  opacity: 0.92;
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+}
+
+/* wave */
+.tile--wave .waveform rect {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+/* bounce */
+.fx-ball {
+  left: 8%;
+  bottom: 8%;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent-1);
+  box-shadow: 0 0 0 3px var(--ink);
+  opacity: 0;
+}
+
+/* stack */
+.tile--stack .symbol path {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+/* notes */
+.fx-rule {
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* off the clock: recording light and tally frame */
+.fx-rec {
+  top: 6%;
+  left: 6%;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.35em 0.55em;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 80%, transparent);
+  color: var(--paper);
+  font: 700 clamp(11px, 6cqw, 18px) / 1 'Sans', Arial, sans-serif;
+  opacity: 0;
+}
+
+.fx-rec::before {
+  content: '';
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--accent-4);
+}
+
+.fx-tally {
+  inset: 0;
+  box-shadow: inset 0 0 0 6px var(--accent-4);
+  opacity: 0;
+}
+
+/* say hi: the full stop sends out rings */
+.fx-ring {
+  left: var(--rx, 60%);
+  top: var(--ry, 40%);
+  width: 30%;
+  aspect-ratio: 1;
+  border: 4px solid currentColor;
+  border-radius: 50%;
+  translate: -50% -50%;
+  transform: scale(0);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* intro: the three cats pop up one by one */
+  .play .brand-mark g > path:first-child {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: fx-pop 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) both;
   }
 
-  .tile:hover {
-    filter: saturate(1.2) brightness(1.04);
+  .play .brand-mark g:nth-child(2) > path:first-child {
+    animation-delay: 0.12s;
   }
 
-  .tile > img {
-    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  .play .brand-mark g:nth-child(3) > path:first-child {
+    animation-delay: 0.24s;
   }
 
-  .tile:hover > img {
-    transform: scale(1.08);
+  .play .fx-frame {
+    animation: fx-focus 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
-  .tile--work .cut {
-    transition: clip-path 0.55s ease;
+  .play .fx-flash {
+    animation: fx-flash 0.9s ease-out both;
   }
 
-  .tile--work:hover .cut {
-    clip-path: polygon(0 0, 73% 0, 100% 20%, 100% 100%, 30% 100%, 0 79%);
+  .play .fx-caret {
+    animation: fx-caret 1.4s steps(1) both;
   }
 
-  .tile--stack .symbol svg {
-    transition: transform 0.4s ease;
+  .play .fx-select {
+    animation: fx-sweep 1.4s cubic-bezier(0.6, 0, 0.2, 1) both;
   }
 
-  .tile--stack:hover .symbol svg {
-    transform: scale(0.9) rotate(-6deg);
+  .play .fx-vu i {
+    animation: fx-vu 1.6s ease-in-out both;
   }
+
+  .play .fx-vu i:nth-child(even) {
+    animation-name: fx-vu-2;
+  }
+
+  .play .fx-vu i:nth-child(2) { animation-delay: 0.07s; }
+  .play .fx-vu i:nth-child(3) { animation-delay: 0.14s; }
+  .play .fx-vu i:nth-child(4) { animation-delay: 0.03s; }
+  .play .fx-vu i:nth-child(5) { animation-delay: 0.1s; }
+  .play .fx-vu i:nth-child(6) { animation-delay: 0.18s; }
+  .play .fx-vu i:nth-child(7) { animation-delay: 0.05s; }
+  .play .fx-vu i:nth-child(8) { animation-delay: 0.12s; }
+
+  .play.tile--wave .waveform rect {
+    animation: fx-wave 0.5s ease-in-out 2 alternate both;
+    animation-delay: calc(var(--i) * 12ms);
+  }
+
+  /* work: the counter turns like a scoreboard and the cut opens */
+  .play.tile--work .circle {
+    animation: fx-tick 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+
+  .play.tile--work .cut {
+    animation: fx-cut 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .play .fx-ball {
+    animation:
+      fx-ball-x 1.5s linear both,
+      fx-ball-y 1.5s both;
+  }
+
+  .play.tile--stack .symbol path:nth-child(1) {
+    animation: fx-left 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+
+  .play.tile--stack .symbol path:nth-child(2) {
+    animation: fx-right 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+
+  .play.tile--stack .symbol path:nth-child(3) {
+    animation: fx-slash 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+
+  .play.tile--notes .entry {
+    border-top-color: transparent;
+  }
+
+  .play .fx-rule {
+    animation: fx-rule 0.7s cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+
+  .play .entry:nth-of-type(3) .fx-rule {
+    animation-delay: 0.18s;
+  }
+
+  .play.tile--notes .num {
+    animation: fx-num 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) 0.35s both;
+  }
+
+  /* github: the reader passes over the sticker */
+  .play .qr-scan {
+    animation: fx-scan 1.1s cubic-bezier(0.6, 0, 0.4, 1) both;
+  }
+
+  .play .fx-rec {
+    animation: fx-rec 1.4s steps(1) both;
+  }
+
+  .play .fx-tally {
+    animation: fx-tally 1.4s ease-out both;
+  }
+
+  .play .fx-ring {
+    animation: fx-ring 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .play .fx-ring:last-child {
+    animation-delay: 0.25s;
+  }
+}
+
+@keyframes fx-pop {
+  40% { transform: translateY(-45%) rotate(-8deg); }
+}
+
+@keyframes fx-focus {
+  0% { opacity: 0; transform: scale(1.25); }
+  30% { opacity: 1; }
+  60% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+@keyframes fx-flash {
+  0%, 58% { opacity: 0; }
+  62% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+@keyframes fx-caret {
+  0%, 20%, 50%, 80% { opacity: 1; }
+  10%, 35%, 65%, 100% { opacity: 0; }
+}
+
+@keyframes fx-sweep {
+  0% { transform: scaleX(0); }
+  45% { transform: scaleX(1); transform-origin: 0 50%; }
+  55% { transform: scaleX(1); transform-origin: 100% 50%; }
+  100% { transform: scaleX(0); transform-origin: 100% 50%; }
+}
+
+@keyframes fx-vu {
+  0% { transform: scaleY(0); }
+  12% { transform: scaleY(0.8); }
+  24% { transform: scaleY(0.35); }
+  38% { transform: scaleY(0.95); }
+  52% { transform: scaleY(0.5); }
+  66% { transform: scaleY(0.85); }
+  82% { transform: scaleY(0.3); }
+  100% { transform: scaleY(0); }
+}
+
+@keyframes fx-vu-2 {
+  0% { transform: scaleY(0); }
+  15% { transform: scaleY(0.5); }
+  30% { transform: scaleY(1); }
+  45% { transform: scaleY(0.4); }
+  60% { transform: scaleY(0.7); }
+  78% { transform: scaleY(0.55); }
+  100% { transform: scaleY(0); }
+}
+
+@keyframes fx-wave {
+  to { transform: scaleY(0.35); }
+}
+
+@keyframes fx-tick {
+  0% { transform: perspective(200px) rotateX(0); }
+  100% { transform: perspective(200px) rotateX(360deg); }
+}
+
+@keyframes fx-cut {
+  50% { clip-path: polygon(0 0, 73% 0, 100% 20%, 100% 100%, 30% 100%, 0 79%); }
+}
+
+@keyframes fx-ball-x {
+  0% { opacity: 1; transform: translateX(0); }
+  92% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(800%); }
+}
+
+@keyframes fx-ball-y {
+  0% { translate: 0 0; animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1); }
+  16% { translate: 0 -260%; animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.4); }
+  32% { translate: 0 0; animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1); }
+  44% { translate: 0 -120%; animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.4); }
+  56% { translate: 0 0; animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1); }
+  64% { translate: 0 -45%; animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.4); }
+  72%, 100% { translate: 0 0; }
+}
+
+@keyframes fx-left {
+  45% { transform: translateX(-10%) scale(0.9); }
+}
+
+@keyframes fx-right {
+  45% { transform: translateX(10%) scale(0.9); }
+}
+
+@keyframes fx-slash {
+  45% { transform: rotate(-40deg) scale(1.08); }
+}
+
+@keyframes fx-rule {
+  to { transform: scaleX(1); }
+}
+
+@keyframes fx-num {
+  40% { transform: translateY(-35%); }
+}
+
+@keyframes fx-scan {
+  0% { opacity: 0; transform: translateY(0); }
+  10%, 90% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(var(--qr-s)); }
+}
+
+@keyframes fx-rec {
+  0%, 25%, 50%, 75% { opacity: 1; }
+  12%, 37%, 62%, 100% { opacity: 0; }
+}
+
+@keyframes fx-tally {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes fx-ring {
+  0% { transform: scale(0.1); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
 }
 
 /* Spread backing cells */
@@ -1642,8 +1978,7 @@ input, textarea, a {
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .flip,
-  .qr-scan {
+  .flip {
     animation: none !important;
   }
 

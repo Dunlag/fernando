@@ -31,8 +31,8 @@ root/
                        #   TOOLS, TOOL_COPY, EXPERIMENTS, FIGURES, PATH_YEARS, CONTACT, CV_URL, DATA.<lang>
     data/palettes.ts     # the colour palettes and applyPalette (also read by vite.config.ts)
     mural/             # geometry (grid, slots), route (hash), topics (blocks around each panel)
-    components/        # Wall, Spread (open panel), Sheet (paged text), Ficha (card), demos, QrSticker, Symbol (mark beside the name)
-    lib/               # flip, ascii, intro, tape (Web Audio), fit (text), demo, useMedia
+    components/        # Wall, Spread (open panel), Sheet (paged text), Ficha (card), demos, QrSticker, Symbol (three cats beside the name)
+    lib/               # flip, ascii, intro, tape (Web Audio), fit (text), demo, useMedia, useTileFx (panel animations)
     styles/wall.css
   public/              # assets/ (screenshots, CV PDFs, favicon), fonts/, projects/marathon-concept/
   docs/                # README screenshot and historical migration notes
@@ -87,7 +87,7 @@ Keep the code and the repo as clean as possible, always. This is a general rule,
 - **No CMS, no markdown content files** — text is in `src/data/index.ts`, both languages together.
 - **Asset paths**: never hardcode `/fernando/`; use `import.meta.env.BASE_URL` (the `A` prefix).
 - **Testing**: `npm run lint`, `format:check`, `test` and `build` must pass (CI). After visual changes run `npm run build && npm run check:layout`.
-- **Motion**: the ASCII entrance plays on every load of the wall (not on a direct link), survives window resizes and is skipped by a key or tap. With `prefers-reduced-motion` there is no flip, entrance or transition, and the ASCII chunk is not downloaded.
+- **Motion**: the ASCII entrance plays on every load of the wall (not on a direct link), survives window resizes and is skipped by a key or tap. Each panel has its own animation (`lib/useTileFx.ts` + the `fx-` rules in `wall.css`): the tile gets `.play` on mouse or keyboard focus, or by turns without a mouse until the first touch; never during the entrance or transition or under an open panel. A new one needs its duration in `FX` and its `.play` rules; decorative pieces are `<i class="fx" aria-hidden>`. With `prefers-reduced-motion` there is no panel animation, flip, entrance or transition, and the ASCII chunk is not downloaded.
 - **CSP**: production builds ship a strict policy (`vite.config.ts`); new origins must be added there.
 - **No `any`**, no `@ts-` comments.
 - **Deployment**: pushing to `main` publishes through `.github/workflows/deploy.yml`.

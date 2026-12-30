@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+
 /** Sticker QR to https://github.com/Dunlag (error level M). Regenerate the rows with `qrencode` if the address changes. */
 const ROWS = `
 1111111001110100101111111
@@ -58,7 +60,7 @@ export default function QrSticker() {
             </g>
           ))}
         </g>
-        <rect className="qr-scan" width={S} height=".5" />
+        <rect className="qr-scan" width={S} height=".5" style={{ '--qr-s': `${S}px` } as CSSProperties} />
       </g>
     </svg>
   )
