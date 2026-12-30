@@ -27,6 +27,11 @@ afterEach(() => {
 })
 
 describe('palettes', () => {
+  it('are the six of the design, each with every token', () => {
+    expect(PALETTES.map((p) => p.id)).toEqual(['cartel', 'citrico', 'verbena', 'barro', 'herbario', 'glaciar'])
+    for (const { colors } of PALETTES) for (const token of TOKENS) expect(colors[token]).toMatch(/^#[0-9A-F]{6}$/)
+  })
+
   it.each(PALETTES)('$id keeps 4.5:1 between every text and its background', ({ colors }) => {
     for (const [text, background] of PAIRS)
       expect(contrast(colors[text], colors[background]), `${text} on ${background}`).toBeGreaterThanOrEqual(4.5)

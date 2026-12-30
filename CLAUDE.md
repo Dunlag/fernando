@@ -69,7 +69,7 @@ Agency sites go in `AGENCY` (leave `url` out if the site is offline). Personal f
 
 ## Design
 
-Colours are the tokens `--ink`, `--paper` and `--accent-1` to `--accent-4`, defined only in `data/palettes.ts`: an inline script in `<head>` draws a palette on every load (never the previous one) and also writes `theme-color`. No colour is written by hand elsewhere (except the static `favicon.svg`); a test keeps every palette at 4.5:1. The wall has two layouts, split at `max-aspect-ratio: 11/10`; nothing scrolls the page. Around an open panel only a few cells are free (6 at worst): blocks marked essential in `mural/topics.ts` (contact, CV, links, demo controls) are never dropped, so keep them at five or fewer per topic (a test checks it).
+Colours are the tokens `--ink`, `--paper` and `--accent-1` to `--accent-4`, defined only in `data/palettes.ts`: an inline script in `<head>` draws a palette on every load (never the previous one) and also writes `theme-color`. No colour is written by hand elsewhere (except the static `favicon.svg`); a test keeps every palette at 4.5:1. To add a palette: append `{ id, colors }` with the six tokens to `PALETTES` (`ink` is the text on `paper` and on every accent), add its id to the list in `data/palettes.test.ts`, and after `npm run build` read the QR sticker with `zbarimg` under it. The wall has two layouts, split at `max-aspect-ratio: 11/10`; nothing scrolls the page. Around an open panel only a few cells are free (6 at worst): blocks marked essential in `mural/topics.ts` (contact, CV, links, demo controls) are never dropped, so keep them at five or fewer per topic (a test checks it).
 
 ## Working Rule: Leave Nothing Behind
 
