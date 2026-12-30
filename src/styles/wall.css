@@ -1483,6 +1483,7 @@ input, textarea, a {
   border-radius: 99px;
   background: var(--paper);
   font: 700 15px 'Sans', Arial, sans-serif;
+  white-space: nowrap;
   cursor: pointer;
 }
 

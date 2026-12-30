@@ -144,6 +144,8 @@ for (const [w, h] of sizes)
                 out.push(`card overflow ${part.className} ${part.scrollHeight - part.clientHeight}h`)
           if (card.scrollWidth > card.clientWidth + 1) out.push('card scrolls sideways')
           for (const el of card.querySelectorAll('.ficha-nav button')) {
+            if (new Set(texts(el).map(([, t]) => Math.round(t.top))).size > 1)
+              out.push(`card button wraps ${el.textContent}`)
             const r = el.getBoundingClientRect()
             if (r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.top < 0)
               out.push(`card button out of view ${el.textContent}`)
