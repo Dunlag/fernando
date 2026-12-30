@@ -2,16 +2,11 @@
 
 export type Lang = 'es' | 'en'
 
-/** Inline markup used in copy: plain text, a line break, or an emphasised/highlighted run. */
-export type RichPart = string | { br: true } | { em: string } | { span: string }
-
 interface ProjectBase {
   id: string
-  ref: string
   year: string
   url: string
   repo?: string
-  featured?: boolean
   tags: readonly string[]
   shots: readonly string[]
 }
@@ -26,87 +21,104 @@ interface ExperimentBase {
 export interface ItemCopy {
   title: string
   desc: string
-  /** small print under the card: data/credit notices that must travel with a screenshot */
+  /** small print next to a screenshot: data/credit notices that must travel with it */
   note?: string
 }
 
-export interface Service {
-  num: string
-  name: string
-  desc: string
-}
+export type TopicId =
+  | 'presentacion'
+  | 'sobre-mi'
+  | 'oficio'
+  | 'pocket-tape'
+  | 'onda'
+  | 'trabajo'
+  | 'rebote'
+  | 'stack'
+  | 'notas'
+  | 'notas-rebote'
+  | 'github'
+  | 'trayectoria'
+  | 'fuera'
+  | 'contacto'
 
-export type Stat =
-  { seq: number[]; label: string } | { num: number; count: true; label: string } | { num: string; label: string }
-
-interface NavCopy {
-  work: string
-  tools: string
-  labs: string
-  about: string
-  contact: string
+export interface TopicCopy {
+  title: string
+  /** first paragraph is the lead; "Subhead|Body" renders a bold run-in subhead */
+  article: string[]
+  /** labels of the internal links of the panel, in order */
+  links: string[]
+  facts: string[]
 }
 
 /** Everything a language must provide. DATA.es and DATA.en are both checked against it. */
 export interface Copy {
-  dir: 'ES' | 'EN'
-  nav: NavCopy
-  cta: string
-  cv: { tab: string; expanded: string; close: string }
-  path: {
-    eyebrow: string
-    heading: string
-    work: { label: string; items: { role: string; place: string; when: string; desc: string }[] }
-    learning: { label: string; items: { title: string; place: string; when: string }[] }
+  wall: {
+    label: string
+    /** button that switches to the other language */
+    switchTo: string
+    switchLabel: string
+    hint: string
+    craft: string[]
+    demos: string
+    workKicker: string
+    workBig: [string, string]
+    notes: string
+    noteEntries: [[string, string], [string, string]]
+    years: string
+    helloBig: [string, string]
+    open: string
+    about: string
+    tape: string
+    skate: string
+    off: string
   }
-  menu: { open: string; close: string }
-  mailSubject: string
-  hero: {
-    eyebrow: string
-    title: RichPart[]
-    sub: string
-    btnPrimary: string
-    btnSecondary: string
-    cardNow: string
-    cardTag: string
-    cardCaption: string
-  }
-  featured: { title: RichPart[]; meta: string[]; cta: string }
-  marquee: string[]
-  work: {
-    heading: string
-    lead: RichPart[]
-    ctaLabel: string
+  ui: {
+    close: string
+    closeLabel: string
+    prev: string
+    next: string
+    play: string
+    stop: string
+    jump: string
+    landings: [string, string, string]
+    landingLabel: string
+    tempoDown: string
+    tempoUp: string
+    cyclesDown: string
+    cyclesUp: string
+    cycles: string
+    step: string
+    wave: string
+    board: string
+    email: string
+    message: string
+    send: string
+    status: string
+    emptyMessage: string
+    mailSubject: string
+    replyTo: string
+    demo: string
     code: string
-    agency: { heading: string; note: string; offline: string }
+    nextProject: string
+    nextTool: string
+    allTools: string
+    allProjects: string
+    projects: string
+    agency: string
+    agencyNote: string
+    offline: string
+    soon: string
+    cv: string
   }
-  tools: { eyebrow: string; heading: string; desc: string; soon: string; code: string; noShot: string }
-  labs: { eyebrow: string; heading: string; desc: string; open: string }
-  services: { eyebrow: string; heading: string; statNum: string; statLabel: string; body: string }
-  stack: { eyebrow: string; heading: string; desc: string; groups: { label: string; items: string[] }[] }
-  about: {
-    eyebrow: string
+  alt: { portrait: string; desk: string; stage: string; studio: string; shot: string }
+  stackGroups: { title: string; items: string }[]
+  path: {
     heading: string
-    headline: RichPart[]
-    p1: string
-    p2: string
-    p3: string
-    collage: string[]
-    stats: Stat[]
+    work: { role: string; place: string; when: string; desc: string }[]
+    learning: { title: string; place: string; when: string }[]
   }
-  contact: { kicker: string; title: RichPart[]; sub: string; btn: string }
-  footer: {
-    nav: NavCopy
-    colA: { label: string }
-    colB: { label: string; lines: string[] }
-    colC: { label: string }
-    word1: string
-    word2: string
-    graffiti1: string
-    graffiti2: string
-    legal: string
-    builtWith: string
-  }
+  noShot: string
+  topics: Record<TopicId, TopicCopy>
 }
 
 const A = import.meta.env.BASE_URL + 'assets/'
@@ -117,22 +129,21 @@ export const CV_URL: Record<Lang, string> = {
   en: A + 'cv-fernando-pinilla-en.pdf',
 }
 
+/** Personal figures that go stale: change them here and nowhere else */
+export const FIGURES = { citiesThisYear: 10, spotifyMinutes: 23957 }
+
 export const CONTACT = {
   email: 'fernando.pinilla85@gmail.com',
   github: 'https://github.com/Dunlag',
   linkedin: 'https://linkedin.com/in/fernandopinillavalbuena',
 }
 
-export const ACCENTS = ['#FFE000', '#FFB100', '#C6F23C', '#FF5C38', '#36E0C8']
-
 const PROJECTS = [
   {
     id: 'two-black-cats',
-    ref: '00',
     year: '2026.05',
     url: 'https://dunlag.github.io/Two-Black-Cats/',
     repo: 'https://github.com/Dunlag/Two-Black-Cats',
-    featured: true,
     tags: ['Canvas', 'CSS3', 'JS'],
     shots: [
       A + 'twoBlackCats/two-black-cats01.webp',
@@ -144,7 +155,6 @@ const PROJECTS = [
   },
   {
     id: 'toldos',
-    ref: '01',
     year: '2026.05',
     url: 'https://dunlag.github.io/toldos-venecianos-landing/',
     repo: 'https://github.com/Dunlag/toldos-venecianos-landing',
@@ -159,7 +169,6 @@ const PROJECTS = [
   },
   {
     id: 'marathon',
-    ref: '02',
     year: '2026.02',
     url: import.meta.env.BASE_URL + 'projects/marathon-concept/',
     repo: 'https://github.com/Dunlag/fernando/tree/main/public/projects/marathon-concept',
@@ -174,7 +183,6 @@ const PROJECTS = [
   },
   {
     id: 'obras-elena',
-    ref: '03',
     year: '2026',
     url: 'https://dunlag.github.io/Obras-helen/',
     repo: 'https://github.com/Dunlag/Obras-helen',
@@ -189,7 +197,6 @@ const PROJECTS = [
   },
   {
     id: 'sol-y-sombra',
-    ref: '04',
     year: '2026.12',
     url: 'https://dunlag.github.io/SolYSombra-codigo/',
     repo: 'https://github.com/Dunlag/SolYSombra-codigo',
@@ -198,7 +205,6 @@ const PROJECTS = [
   },
   {
     id: 'hue-to-ui',
-    ref: '05',
     year: '2026.12',
     url: 'https://dunlag.github.io/hue-to-ui/',
     repo: 'https://github.com/Dunlag/hue-to-ui',
@@ -297,6 +303,13 @@ const TOOLS = [
     url: 'https://plugins.omarchy.org/plugin.html?id=io.github.dunlag.autostart-workspaces',
     repoPublic: false,
   },
+  { id: 'poplienzo', stack: 'WordPress', url: 'https://wordpress.org/plugins/poplienzo/', repoPublic: false },
+  {
+    id: 'plugins-opencode',
+    stack: 'JavaScript · OpenCode 2',
+    repo: 'https://github.com/Dunlag/plugins-opencode',
+    repoPublic: true,
+  },
 ] as const satisfies readonly ToolBase[]
 
 export type ToolId = (typeof TOOLS)[number]['id']
@@ -353,6 +366,17 @@ export const TOOL_COPY: Record<
         'Elige qué apps arrancan al iniciar sesión y en qué workspace de Hyprland se colocan. Plugin para Omarchy.',
       link: 'Ver plugin',
     },
+    poplienzo: {
+      title: 'Poplienzo',
+      problem:
+        'Plugin de WordPress que enseña una imagen de la biblioteca de medios en una ventana emergente centrada en la portada y la página de entradas, solo entre las fechas que elijas. No guarda cookies ni datos de visitantes.',
+      link: 'Ver plugin',
+    },
+    'plugins-opencode': {
+      title: 'Plugins de OpenCode',
+      problem:
+        'Plugins propios para OpenCode 2. escudo-web trata todo lo que llega de internet como datos no fiables: bloquea direcciones locales o sospechosas y quita las líneas que parecen órdenes para la IA.',
+    },
   },
   en: {
     escrow: {
@@ -394,6 +418,17 @@ export const TOOL_COPY: Record<
       title: 'Autostart Workspaces',
       problem: 'Pick which apps launch at login and on which Hyprland workspace each one lands. A plugin for Omarchy.',
       link: 'View plugin',
+    },
+    poplienzo: {
+      title: 'Poplienzo',
+      problem:
+        'WordPress plugin that shows one Media Library image in a centered popup on the homepage and posts page, only between the dates you choose. It stores no cookies or visitor data.',
+      link: 'View plugin',
+    },
+    'plugins-opencode': {
+      title: 'OpenCode plugins',
+      problem:
+        'Custom plugins for OpenCode 2. escudo-web treats everything from the web as untrusted data: it blocks local or suspicious URLs and strips lines that look like instructions to the AI.',
     },
   },
 }
@@ -507,372 +542,500 @@ export const PROJECT_COPY: Record<Lang, Record<ProjectId | ExperimentId, ItemCop
   },
 }
 
-export const SERVICES: Record<Lang, Service[]> = {
-  es: [
-    {
-      num: '01',
-      name: 'FRONTEND',
-      desc: 'React y TypeScript, o HTML, CSS y JS a pelo, según pida el proyecto. Mira Work.',
-    },
-    {
-      num: '02',
-      name: 'DISEÑO',
-      desc: 'UI/UX con carácter y animación (GSAP, Canvas): esta web, Two Black Cats, y el flujo de Claude Design a React de Toldos.',
-    },
-    {
-      num: '03',
-      name: 'WEB DE AGENCIA',
-      desc: 'PHP, WordPress y PrestaShop en proyectos reales de cliente, montados primero en local con Docker.',
-    },
-    {
-      num: '04',
-      name: 'HERRAMIENTAS',
-      desc: 'CLIs y TUIs en Go y Node, y un motor de vídeo propio. Mira Herramientas.',
-    },
-  ],
-  en: [
-    {
-      num: '01',
-      name: 'FRONTEND',
-      desc: 'React and TypeScript, or bare HTML, CSS and JS, whatever the project asks for. See Work.',
-    },
-    {
-      num: '02',
-      name: 'DESIGN',
-      desc: 'UI/UX with character and motion (GSAP, Canvas): this site, Two Black Cats, and the Claude Design to React flow behind Toldos.',
-    },
-    {
-      num: '03',
-      name: 'AGENCY WEB',
-      desc: 'PHP, WordPress and PrestaShop on real client projects, built locally with Docker first.',
-    },
-    {
-      num: '04',
-      name: 'TOOLS',
-      desc: 'CLIs and TUIs in Go and Node, plus a home-made video engine. See Tools.',
-    },
-  ],
-}
+const spotify = (locale: string) => FIGURES.spotifyMinutes.toLocaleString(locale)
 
 export const DATA: Record<Lang, Copy> = {
   es: {
-    dir: 'ES',
-    nav: {
-      work: 'Proyectos',
-      tools: 'Herramientas',
-      labs: 'Experimentos',
-      about: 'Sobre mí',
-      contact: 'Contacto',
+    wall: {
+      label: 'Portfolio de Fernando Pinilla. Pulsa cualquier panel para girarlo.',
+      switchTo: 'EN',
+      switchLabel: 'EN: switch to English',
+      hint: 'Pulsa cualquier panel para girarlo',
+      craft: ['Frontend,', 'herramientas', 'y agentes', 'con IA.', 'Del directo', 'al código.'],
+      demos: 'Demos vivas',
+      workKicker: 'Proyectos',
+      workBig: ['TRABAJO', 'SELECTO'],
+      notes: 'Notas',
+      noteEntries: [
+        ['Ritmo estable', 'en el navegador'],
+        ['¿Cuándo se', 'siente firme un rebote?'],
+      ],
+      years: 'Trayectoria',
+      helloBig: ['DI', 'HOLA.'],
+      open: 'Abierto a nuevos proyectos',
+      about: 'Sobre Fernando',
+      tape: 'Probar Pocket Tape, secuenciador de ocho pasos',
+      skate: 'Probar demo de física y amortiguación',
+      off: 'De los escenarios y platós al navegador',
     },
-    cta: 'Contacto',
-    cv: { tab: 'CV', expanded: 'Descargar CV', close: 'Cerrar' },
-    path: {
-      eyebrow: '↘ Trayectoria',
-      heading: 'EXPERIENCIA Y FORMACIÓN',
-      work: {
-        label: 'Trabajo',
-        items: [
-          {
-            role: 'Desarrollador web',
-            place: 'NetSolutions · agencia web, Málaga',
-            when: 'Desde marzo de 2024',
-            desc: 'Landings maquetadas desde Figma, sitios WordPress y tiendas PrestaShop para clientes, con atención al rendimiento, el SEO técnico y la accesibilidad.',
-          },
-        ],
-      },
-      learning: {
-        label: 'Aprendizaje',
-        items: [
-          {
-            title: 'FP Técnico Superior en Desarrollo de Aplicaciones Web (DAW)',
-            place: 'Cesur Málaga Este',
-            when: '2023–2025',
-          },
-          {
-            title: 'AI Engineering from Scratch',
-            place: 'aiengineeringfromscratch.com',
-            when: 'En curso, desde nov. 2026',
-          },
-        ],
-      },
-    },
-    menu: { open: 'Abrir menú', close: 'Cerrar menú' },
-    mailSubject: 'Contacto desde portfolio',
-    hero: {
-      eyebrow: '↘ Desarrollador web en Málaga · React, TypeScript y PHP',
-      title: ['DISEÑO WEBS', { br: true }, { em: 'imposibles' }, { br: true }, 'DE IGNORAR'],
-      sub: 'Frontend que también construye herramientas, TUIs y flujos con IA. React, CSS y JavaScript en la web; Go y Node en la terminal. Código que se sigue entendiendo seis meses después.',
-      btnPrimary: 'Ver proyectos',
-      btnSecondary: 'Hablemos',
-      cardNow: 'RECIENTE',
-      cardTag: '2026',
-      cardCaption: 'Lo último que he construido.',
-    },
-    featured: {
-      title: ['TWO BLACK ', { span: 'cats' }],
-      meta: ['Proyecto destacado', '2026 · Canvas · CSS · JS', 'Morty & Negrita'],
-      cta: 'Abrir proyecto',
-    },
-    marquee: [
-      'FRONTEND',
-      'UI/UX',
-      'CSS A PELO',
-      'VANILLA JS',
-      'RESPONSIVE',
-      'ANIMACIÓN',
-      'ACCESIBLE',
-      'TERMINAL',
-      'GO',
-      'NODE',
-      'AGENTES',
-      'HECHO A MANO',
-      'DEL DIRECTO AL NAVEGADOR',
-    ],
-    work: {
-      heading: 'WORK',
-      lead: [{ span: 'Producto real, en producción — de la idea al deploy.' }],
-      ctaLabel: 'VER TODO',
+    ui: {
+      close: 'Cerrar',
+      closeLabel: 'Cerrar y volver al portfolio',
+      prev: 'Atrás',
+      next: 'Siguiente',
+      play: 'Reproducir',
+      stop: 'Parar',
+      jump: 'Saltar',
+      landings: ['Suave', 'Medio', 'Firme'],
+      landingLabel: 'Amortiguación al aterrizar',
+      tempoDown: 'Bajar tempo',
+      tempoUp: 'Subir tempo',
+      cyclesDown: 'Reducir ciclos',
+      cyclesUp: 'Aumentar ciclos',
+      cycles: 'ciclos',
+      step: 'Paso',
+      wave: 'Forma de onda',
+      board: 'Estudio de movimiento y rebote',
+      email: 'Tu correo',
+      message: 'Tu proyecto',
+      send: 'Transmitir mensaje',
+      status: 'Revísalo en tu app de correo antes de enviar.',
+      emptyMessage: 'Cuéntame brevemente tu proyecto.',
+      mailSubject: 'Contacto desde portfolio',
+      replyTo: 'Responder a',
+      demo: 'Demo',
       code: 'Código',
-      agency: {
-        heading: 'Trabajo de agencia',
-        note: 'Webs de cliente en PHP, WordPress y PrestaShop. Las desarrollo primero en local con Docker y luego las subo.',
-        offline: 'web ya no disponible',
-      },
-    },
-    tools: {
-      eyebrow: '↘ Taller',
-      heading: 'HERRAMIENTAS',
-      desc: 'Lo que construyo cuando el problema no es una web: juegos, TUIs, CLIs, apps de escritorio y agentes. Donde pone «Código», el repositorio es público.',
+      nextProject: 'Siguiente proyecto',
+      nextTool: 'Siguiente herramienta',
+      allTools: 'Todas las herramientas',
+      allProjects: 'Todos los proyectos',
+      projects: 'proyectos',
+      agency: 'Trabajo de agencia',
+      agencyNote:
+        'Webs de cliente en PHP, WordPress y PrestaShop. Las desarrollo primero en local con Docker y luego las subo.',
+      offline: 'web ya no disponible',
       soon: 'Próximamente',
-      code: 'Código',
-      noShot: 'En desarrollo · aún sin captura',
+      cv: 'Ver CV (PDF)',
     },
-    labs: {
-      eyebrow: '↘ Patio de pruebas',
-      heading: 'LABS',
-      desc: 'Tres experimentos sueltos: un dock con hover, una 404 con Canvas y un menú que se abre y se cierra. Sin frameworks, solo HTML, CSS y JS.',
-      open: 'Abrir',
+    alt: {
+      portrait: 'Retrato de Fernando Pinilla',
+      desk: 'Mesa de sonido digital SD Ten en concierto',
+      stage: 'Escenario durante el montaje antes del directo',
+      studio: 'Plató de televisión antes del directo',
+      shot: 'Captura de',
     },
-    services: {
-      eyebrow: '↘ Lo que hago',
-      heading: 'QUÉ HAGO',
-      statNum: '10+',
-      statLabel: 'proyectos llevados de la idea a producción',
-      body: 'Llevo años creando experiencias — antes en directo, ahora en el navegador. La web es solo otro escenario donde montar el espectáculo.',
-    },
-    stack: {
-      eyebrow: '↘ Caja de herramientas',
-      heading: 'STACK',
-      desc: 'Las herramientas con las que construyo. Elijo lo que hace el trabajo rápido, accesible y fácil de mantener — no por moda.',
-      groups: [
+    stackGroups: [
+      { title: 'Frontend', items: 'React · TypeScript · JavaScript · HTML5 · CSS moderno · GSAP · Canvas' },
+      { title: 'Backend', items: 'Node.js · PHP · MySQL · REST APIs' },
+      { title: 'Herramientas', items: 'Git · Docker · Vite · Figma' },
+      { title: 'Terminal / IA', items: 'Go · Bubble Tea · Ink · GJS · Claude Code · Agentes' },
+    ],
+    path: {
+      heading: 'EXPERIENCIA Y FORMACIÓN',
+      work: [
         {
-          label: 'Frontend',
-          items: ['React', 'TypeScript', 'JavaScript', 'HTML5', 'CSS moderno', 'GSAP', 'Canvas'],
+          role: 'Desarrollador web',
+          place: 'NetSolutions · agencia web, Málaga',
+          when: 'Desde marzo de 2024',
+          desc: 'Landings maquetadas desde Figma, sitios WordPress y tiendas PrestaShop para clientes, con atención al rendimiento, el SEO técnico y la accesibilidad.',
         },
-        { label: 'Backend', items: ['Node.js', 'PHP', 'MySQL', 'REST APIs'] },
-        { label: 'Herramientas', items: ['Git', 'Docker', 'Vite', 'Figma'] },
-        { label: 'Herramientas/IA', items: ['Go', 'Bubble Tea', 'Ink', 'GJS', 'Claude Code', 'Agentes'] },
       ],
-    },
-    about: {
-      eyebrow: '↘ Sobre mí',
-      heading: 'BIO',
-      headline: [
-        'Antes dirigía el sonido de ',
-        { em: 'conciertos, cine y publicidad' },
-        ' en Londres. Hoy aplico esa misma precisión a cada interfaz que construyo.',
-      ],
-      p1: 'Me gusta el desarrollo web casi tanto como discutir el orden correcto de ver Star Wars: coger una idea suelta y convertirla en una página que carga rápido y se entiende a la primera. Vengo del directo —conciertos, rodajes—, donde no hay segundas tomas, y esa costumbre de hacer las cosas bien al momento se me quedó pegada.',
-      p2: 'Hago frontend con HTML, CSS y JavaScript, cuidando el rendimiento, la accesibilidad y el SEO sin dármelas de gurú de nada. Lo que me importa: que la web vaya fina y que el código siga teniendo sentido cuando vuelvo a él meses después. Desde Málaga y casi siempre en remoto.',
-      p3: 'Del directo me quedé con la manía de no fiarme de «ya saldrá bien». En el escenario no hay segundas tomas; en código lo equivalente son los tests. Por eso, además de webs, ahora hago herramientas de terminal, juegos y agentes con IA, y los que importan llevan tests.',
-      collage: ['Mesa de sonido en directo', 'Escenario durante el montaje', 'Plató de televisión antes del directo'],
-      stats: [
+      learning: [
         {
-          seq: [6, 7, 8, 1, 2, 3, 9, 10, 11],
-          label: 'Mi orden para ver Star Wars',
+          title: 'FP Técnico Superior en Desarrollo de Aplicaciones Web (DAW)',
+          place: 'Cesur Málaga Este',
+          when: '2023–2025',
         },
-        { num: 10, count: true, label: 'Ciudades visitadas este año' },
-        { num: 23957, count: true, label: 'Minutos de música en Spotify' },
-        { num: 'MLG', label: 'Base · Málaga, en remoto' },
+        {
+          title: 'AI Engineering from Scratch',
+          place: 'aiengineeringfromscratch.com',
+          when: 'En curso, desde nov. 2026',
+        },
       ],
     },
-    contact: {
-      kicker: '↘ Línea abierta',
-      title: ['HABLEMOS', { br: true }, { span: 'de tu proyecto' }],
-      sub: '¿Tienes una idea entre manos o quieres comentar algo? Escríbeme directamente.',
-      btn: 'Transmitir mensaje',
-    },
-    footer: {
-      nav: {
-        work: 'Proyectos',
-        tools: 'Herramientas',
-        labs: 'Labs',
-        about: 'Sobre mí',
-        contact: 'Contacto',
+    noShot: 'En desarrollo · aún sin captura',
+    topics: {
+      presentacion: {
+        title: 'Hola, soy Fernando.',
+        article: [
+          'Diseño webs imposibles de ignorar.',
+          'Frontend que también construye herramientas, TUIs y flujos con IA. React, CSS y JavaScript en la web; Go y Node en la terminal. Código que se sigue entendiendo seis meses después.',
+          'Para recorrer este portfolio, abre Trabajo selecto para ver los proyectos, prueba el secuenciador en la mesa de sonido o salta a GitHub para revisar las herramientas de terminal y agentes.',
+        ],
+        links: ['Mis proyectos', 'Trayectoria', 'Di hola'],
+        facts: ['Málaga · Remoto', 'Del directo al código'],
       },
-      colA: { label: 'Escríbeme' },
-      colB: { label: 'Dónde', lines: ['Málaga / España', 'También en remoto'] },
-      colC: { label: 'Redes' },
-      word1: 'DESARROLLADOR',
-      word2: 'WEB',
-      graffiti1: 'Hecho',
-      graffiti2: 'a mano',
-      legal: '© 2026 — Fernando Pinilla · Málaga, ES',
-      builtWith: 'Estética: Mammoth Style',
+      'sobre-mi': {
+        title: 'Del directo',
+        article: [
+          'Antes dirigía el sonido de conciertos, cine y publicidad en Londres. Hoy aplico esa misma precisión a cada interfaz que construyo.',
+          'Me gusta el desarrollo web casi tanto como discutir el orden correcto de ver Star Wars: coger una idea suelta y convertirla en una página que carga rápido y se entiende a la primera. Vengo del directo —conciertos, rodajes—, donde no hay segundas tomas, y esa costumbre de hacer las cosas bien al momento se me quedó pegada.',
+          'Del directo me quedé con la manía de no fiarme de «ya saldrá bien». En el escenario no hay segundas tomas; en código lo equivalente son los tests. Por eso, además de webs, ahora hago herramientas de terminal, juegos y agentes con IA, y los que importan llevan tests.',
+          'Hago frontend con HTML, CSS y JavaScript, cuidando el rendimiento, la accesibilidad y el SEO sin dármelas de gurú de nada. Lo que me importa: que la web vaya fina y que el código siga teniendo sentido cuando vuelvo a él meses después. Desde Málaga y casi siempre en remoto.',
+        ],
+        links: ['Pocket Tape', 'Fuera del reloj'],
+        facts: ['Londres → Málaga', `${spotify('es-ES')} min Spotify`, 'Star Wars 6→11', 'Sin segundas tomas'],
+      },
+      oficio: {
+        title: 'Qué hago',
+        article: [
+          'Llevo años creando experiencias — antes en directo, ahora en el navegador. La web es solo otro escenario donde montar el espectáculo.',
+          'Frontend|React y TypeScript, o HTML, CSS y JS a pelo, según pida el proyecto. Mira Work.',
+          'Diseño|UI/UX con carácter y animación (GSAP, Canvas): Two Black Cats, y el flujo de Claude Design a React de Toldos.',
+          'Web de agencia|PHP, WordPress y PrestaShop en proyectos reales de cliente, montados primero en local con Docker.',
+          'Herramientas|CLIs y TUIs en Go y Node, y un motor de vídeo propio. Mira Herramientas.',
+        ],
+        links: ['Probar ritmo', 'Notas técnicas', 'Mi stack'],
+        facts: ['10+ proyectos', 'Hecho a mano'],
+      },
+      'pocket-tape': {
+        title: 'Pocket Tape',
+        article: [
+          'Un pequeño guiño a mi etapa tras la mesa de sonido: un secuenciador de ocho pasos que corre directamente en el navegador.',
+          'Usa tonos senoidales puros de la Web Audio API, así que arranca al instante sin descargar muestras. Activa o silencia pasos para desplazar el pulso mientras suena y ajusta el tempo sobre la marcha.',
+          'Si el sonido dependiera del repintado visual, cualquier tirón del navegador rompería el ritmo. Por eso dos relojes distintos se encargan del trabajo: el reloj de audio agenda cada nota con antelación y la interfaz simplemente se actualiza en el siguiente fotograma libre.',
+          'La misma filosofía que en un concierto: la señal de audio manda y la pantalla acompaña.',
+        ],
+        links: ['Cómo funciona', 'Proyectos'],
+        facts: ['Web Audio API'],
+      },
+      onda: {
+        title: 'Señal',
+        article: [
+          'A veces una señal compleja cabe mejor en 52 barras limpias que en una gráfica saturada.',
+          'Esta demo combina dos ondas —un seno rápido multiplicado por un coseno lento— y aplica valor absoluto para dibujar una envolvente simétrica en SVG.',
+          'Sube o baja el número de ciclos para ver cómo las crestas se compactan mientras la envolvente mantiene el ritmo general. Es el tipo de experimentación visual directa que también disfruto en Canvas, SVG y CSS puro.',
+          'Si te interesan mis pruebas de contraste y color, echa un vistazo a Hue to UI en la sección de proyectos.',
+        ],
+        links: ['Proyectos', 'Física / Rebote', 'Pocket Tape'],
+        facts: ['52 barras', 'SVG en vivo'],
+      },
+      trabajo: {
+        title: 'Trabajo selecto',
+        article: ['Producto real, en producción — de la idea al deploy.'],
+        links: ['Contacto'],
+        facts: [],
+      },
+      rebote: {
+        title: 'Rebote',
+        article: [
+          'Una animación no solo se mide en milisegundos: importa cuánta energía sobrevive tras el impacto.',
+          'En esta demo interactiva cada salto dura exactamente 480 ms en el aire. Lo único que cambia entre Suave, Medio y Firme es la amortiguación exponencial que frena los rebotes al tocar la línea.',
+          'Pruébalo lado a lado. En directo o en interfaz, quitar la vibración sobrante sin recortar el gesto da una sensación mucho más limpia y precisa.',
+          'Cuando una transición parece lenta, muchas veces no hace falta acelerarla — basta con afinar el aterrizaje.',
+        ],
+        links: ['Leer la nota', 'Proyectos'],
+        facts: ['480 ms'],
+      },
+      stack: {
+        title: 'Mi stack',
+        article: [
+          'Las herramientas con las que construyo. Elijo lo que hace el trabajo rápido, accesible y fácil de mantener — no por moda.',
+          'Frontend|React, TypeScript, JavaScript, HTML5, CSS moderno, GSAP, Canvas.',
+          'Backend|Node.js, PHP, MySQL, REST APIs.',
+          'Herramientas|Git, Docker, Vite, Figma.',
+          'Herramientas e IA|Go, Bubble Tea, Ink, GJS, Claude Code, Agentes.',
+        ],
+        links: ['GitHub', 'Proyectos'],
+        facts: ['Web + CLI'],
+      },
+      notas: {
+        title: 'Ritmo estable',
+        article: [
+          'Ritmo estable en el navegador',
+          'A 120 pulsaciones por minuto, una corchea dura 125 ms. Si disparas las notas con un temporizador corriente del hilo principal, cualquier renderizado pesado retrasa el pulso.',
+          'Pocket Tape consulta cada 25 ms el reloj de hardware de Web Audio y agenda las notas que caen en los próximos 110 ms. El sonido sale clavado y el resaltado visual se dibuja en el siguiente fotograma disponible.',
+          '¿Por qué 110 ms de margen? Una ventana más grande aguantaría bloqueos mayores, pero dejaría menos margen de respuesta cuando tocas un paso en directo.',
+          'Es el mismo criterio que aplico a mis proyectos: separar la lógica crítica de la capa visual y probar los casos límite con tests.',
+        ],
+        links: ['Probarlo', 'Siguiente nota', 'Proyectos'],
+        facts: ['125 ms', '120 bpm', '01 / 02'],
+      },
+      'notas-rebote': {
+        title: 'Buen aterrizaje',
+        article: [
+          '¿Cuándo se siente firme un rebote?',
+          'Si mides una transición desde que empieza hasta que muere el último píxel de temblor, el ojo humano percibe el final mucho antes: justo cuando aterriza el movimiento principal.',
+          'En la demo separamos la curva en el impacto. Medio arco de seno lleva el salto en el aire; al tocar la línea arranca un decaimiento exponencial que regula la altura de los rebotes.',
+          'Los modos Suave, Medio y Firme comparten el mismo ritmo entre rebotes: solo cambia cuánto se atenúa la energía. Un buen ajuste da peso real sin tener que recortar el vuelo.',
+        ],
+        links: ['Probarlo', 'Primera nota', 'Proyectos'],
+        facts: ['480 ms', '02 / 02'],
+      },
+      github: {
+        title: 'GitHub',
+        article: [
+          'Además de webs, construyo herramientas de terminal, juegos, plugins y automatizaciones. Cada enlace abre el código o la página pública.',
+        ],
+        links: ['Mi stack', 'Proyectos'],
+        facts: [],
+      },
+      trayectoria: {
+        title: '23—26',
+        article: ['Experiencia en agencia web, formación DAW y aprendizaje continuo en ingeniería de IA.'],
+        links: ['Proyectos', 'Hablemos', 'Mi stack'],
+        facts: ['NetSolutions', 'DAW · Cesur', 'Málaga, ES'],
+      },
+      fuera: {
+        title: 'Fuera del reloj',
+        article: [
+          'Llevo años creando experiencias — antes en directo entre mesas de sonido, escenarios y platós de televisión en Londres; ahora desde el navegador en Málaga.',
+          'Mesa de sonido en directo|Años trabajando con directo, cine y publicidad donde una sola caída no tenía repetición.',
+          'Patio de pruebas (Labs)|Tres experimentos sueltos: un dock con hover, una 404 con Canvas y un menú que se abre y se cierra. Sin frameworks, solo HTML, CSS y JS.',
+          `Otros intereses|${FIGURES.citiesThisYear} ciudades visitadas este año, ${spotify('es-ES')} minutos de música en Spotify, vídeos animados hechos con código en el canal AskPloc y mi orden sagrado de Star Wars: 6, 7, 8, 1, 2, 3, 9, 10, 11.`,
+        ],
+        links: [],
+        facts: [`${FIGURES.citiesThisYear} ciudades`],
+      },
+      contacto: {
+        title: 'Di hola',
+        article: [
+          '¿Tienes una idea entre manos o quieres comentar algo? Escríbeme directamente.',
+          'Estoy basado en Málaga (España) y trabajo también en remoto en proyectos de frontend, webs de producto, aterrizajes desde Figma o herramientas a medida.',
+          'Si prefieres escribirme fuera del formulario, puedes usar mi correo o conectar por LinkedIn y GitHub.',
+          'Cuéntame qué necesitas construir, para cuándo y cualquier contexto útil — respondo sin rodeos.',
+        ],
+        links: [],
+        facts: ['Málaga · Remoto'],
+      },
     },
   },
   en: {
-    dir: 'EN',
-    nav: { work: 'Work', tools: 'Tools', labs: 'Labs', about: 'About', contact: 'Contact' },
-    cta: 'Contact',
-    cv: { tab: 'CV', expanded: 'Download CV', close: 'Close' },
-    path: {
-      eyebrow: '↘ Path',
-      heading: 'EXPERIENCE & EDUCATION',
-      work: {
-        label: 'Work',
-        items: [
-          {
-            role: 'Web developer',
-            place: 'NetSolutions · web agency, Málaga',
-            when: 'Since March 2024',
-            desc: 'Landing pages built from Figma, WordPress sites and PrestaShop stores for clients, with attention to performance, technical SEO and accessibility.',
-          },
-        ],
-      },
-      learning: {
-        label: 'Learning',
-        items: [
-          {
-            title: 'Higher Technician in Web Application Development (Spanish vocational degree, DAW)',
-            place: 'Cesur Málaga Este',
-            when: '2023–2025',
-          },
-          {
-            title: 'AI Engineering from Scratch',
-            place: 'aiengineeringfromscratch.com',
-            when: 'In progress, since Nov 2026',
-          },
-        ],
-      },
+    wall: {
+      label: "Fernando Pinilla's portfolio. Press any panel to flip it.",
+      switchTo: 'ES',
+      switchLabel: 'ES: cambiar a español',
+      hint: 'Press any panel to flip it',
+      craft: ['Frontend,', 'tools', 'and AI', 'agents.', 'From stage', 'to code.'],
+      demos: 'Live demos',
+      workKicker: 'Projects',
+      workBig: ['SELECTED', 'WORK'],
+      notes: 'Notes',
+      noteEntries: [
+        ['Steady tempo', 'in the browser'],
+        ['When does a', 'bounce feel firm?'],
+      ],
+      years: 'Path',
+      helloBig: ['SAY', 'HI.'],
+      open: 'Open to new projects',
+      about: 'About Fernando',
+      tape: 'Try Pocket Tape, an eight-step sequencer',
+      skate: 'Try the physics and damping demo',
+      off: 'From stages and studios to the browser',
     },
-    menu: { open: 'Open menu', close: 'Close menu' },
-    mailSubject: 'Contact from portfolio',
-    hero: {
-      eyebrow: '↘ Web developer in Málaga · React, TypeScript and PHP',
-      title: ['I BUILD SITES', { br: true }, { em: 'impossible' }, { br: true }, 'TO IGNORE'],
-      sub: 'Frontend that also builds tools, TUIs and AI workflows. React, CSS and JavaScript on the web; Go and Node in the terminal. Code that still reads clean six months later.',
-      btnPrimary: 'See projects',
-      btnSecondary: "Let's talk",
-      cardNow: 'RECENT',
-      cardTag: '2026',
-      cardCaption: "Latest thing I've built.",
-    },
-    featured: {
-      title: ['TWO BLACK ', { span: 'cats' }],
-      meta: ['Featured project', '2026 · Canvas · CSS · JS', 'Morty & Negrita'],
-      cta: 'Open project',
-    },
-    marquee: [
-      'FRONTEND',
-      'UI/UX',
-      'NO-FRAMEWORK CSS',
-      'VANILLA JS',
-      'RESPONSIVE',
-      'MOTION',
-      'ACCESSIBLE',
-      'TERMINAL',
-      'GO',
-      'NODE',
-      'AGENTS',
-      'HAND-BUILT',
-      'FROM STAGE TO BROWSER',
-    ],
-    work: {
-      heading: 'WORK',
-      lead: [{ span: 'Real, shipped product — from idea to deploy.' }],
-      ctaLabel: 'VIEW ALL',
+    ui: {
+      close: 'Close',
+      closeLabel: 'Close and return to the portfolio',
+      prev: 'Back',
+      next: 'Next',
+      play: 'Play',
+      stop: 'Stop',
+      jump: 'Jump',
+      landings: ['Soft', 'Medium', 'Firm'],
+      landingLabel: 'Landing damping',
+      tempoDown: 'Lower tempo',
+      tempoUp: 'Raise tempo',
+      cyclesDown: 'Fewer cycles',
+      cyclesUp: 'More cycles',
+      cycles: 'cycles',
+      step: 'Step',
+      wave: 'Waveform',
+      board: 'Motion and bounce study',
+      email: 'Your email',
+      message: 'Your project',
+      send: 'Transmit message',
+      status: 'Check it in your mail app before sending.',
+      emptyMessage: 'Tell me briefly about your project.',
+      mailSubject: 'Contact from portfolio',
+      replyTo: 'Reply to',
+      demo: 'Demo',
       code: 'Code',
-      agency: {
-        heading: 'Agency work',
-        note: 'Client sites in PHP, WordPress and PrestaShop. I build them locally with Docker first, then ship them.',
-        offline: 'site no longer online',
-      },
-    },
-    tools: {
-      eyebrow: '↘ Workshop',
-      heading: 'TOOLS',
-      desc: "What I build when the problem isn't a website: games, TUIs, CLIs, desktop apps and agents. Where it says “Code”, the repo is public.",
+      nextProject: 'Next project',
+      nextTool: 'Next tool',
+      allTools: 'All tools',
+      allProjects: 'All projects',
+      projects: 'projects',
+      agency: 'Agency work',
+      agencyNote:
+        'Client sites in PHP, WordPress and PrestaShop. I build them locally with Docker first, then ship them.',
+      offline: 'site no longer online',
       soon: 'Coming soon',
-      code: 'Code',
-      noShot: 'In progress · no screenshot yet',
+      cv: 'View CV (PDF)',
     },
-    labs: {
-      eyebrow: '↘ Playground',
-      heading: 'LABS',
-      desc: 'Three loose experiments: a hover dock, a Canvas 404 and a menu that opens and closes. No frameworks, just HTML, CSS and JS.',
-      open: 'Open',
+    alt: {
+      portrait: 'Portrait of Fernando Pinilla',
+      desk: 'SD Ten digital mixing desk at a concert',
+      stage: 'Stage during load-in before a show',
+      studio: 'TV studio set before going live',
+      shot: 'Screenshot of',
     },
-    services: {
-      eyebrow: '↘ What I do',
-      heading: 'WHAT I DO',
-      statNum: '10+',
-      statLabel: 'projects taken from idea to production',
-      body: "I've spent years crafting experiences — first live, now in the browser. The web is just another stage to put on the show.",
-    },
-    stack: {
-      eyebrow: '↘ Toolbox',
-      heading: 'STACK',
-      desc: "The tools I build with. I pick whatever makes the work fast, accessible and easy to maintain — not whatever's trending.",
-      groups: [
+    stackGroups: [
+      { title: 'Frontend', items: 'React · TypeScript · JavaScript · HTML5 · Modern CSS · GSAP · Canvas' },
+      { title: 'Backend', items: 'Node.js · PHP · MySQL · REST APIs' },
+      { title: 'Tooling', items: 'Git · Docker · Vite · Figma' },
+      { title: 'Terminal / AI', items: 'Go · Bubble Tea · Ink · GJS · Claude Code · Agents' },
+    ],
+    path: {
+      heading: 'EXPERIENCE & EDUCATION',
+      work: [
         {
-          label: 'Frontend',
-          items: ['React', 'TypeScript', 'JavaScript', 'HTML5', 'Modern CSS', 'GSAP', 'Canvas'],
+          role: 'Web developer',
+          place: 'NetSolutions · web agency, Málaga',
+          when: 'Since March 2024',
+          desc: 'Landing pages built from Figma, WordPress sites and PrestaShop stores for clients, with attention to performance, technical SEO and accessibility.',
         },
-        { label: 'Backend', items: ['Node.js', 'PHP', 'MySQL', 'REST APIs'] },
-        { label: 'Tooling', items: ['Git', 'Docker', 'Vite', 'Figma'] },
-        { label: 'Tools/AI', items: ['Go', 'Bubble Tea', 'Ink', 'GJS', 'Claude Code', 'Agents'] },
       ],
-    },
-    about: {
-      eyebrow: '↘ About',
-      heading: 'BIO',
-      headline: [
-        'I used to run sound for ',
-        { em: 'concerts, film and ad shoots' },
-        ' in London. Today I bring that same precision to every interface I build.',
-      ],
-      p1: 'I like web development almost as much as arguing about the right order to watch Star Wars: taking a loose idea and turning it into a page that loads fast and makes sense the first time. I come from live work —concerts, shoots— where there are no second takes, and that habit of getting things right on the spot stuck with me.',
-      p2: 'I build frontend with HTML, CSS and JavaScript, keeping an eye on performance, accessibility and SEO without acting like some kind of guru. What matters to me: the site runs smooth and the code still makes sense when I come back to it months later. From Málaga, mostly remote.',
-      p3: "Live work left me with a distrust of 'it'll be fine'. On stage there are no second takes; in code the equivalent is tests. That's why, besides websites, I now build terminal tools, games and AI agents, and the ones that matter come with tests.",
-      collage: ['Live sound console', 'Stage during load-in', 'TV studio set before a show'],
-      stats: [
+      learning: [
         {
-          seq: [6, 7, 8, 1, 2, 3, 9, 10, 11],
-          label: 'My Star Wars watch order',
+          title: 'Higher Technician in Web Application Development (Spanish vocational degree, DAW)',
+          place: 'Cesur Málaga Este',
+          when: '2023–2025',
         },
-        { num: 10, count: true, label: 'Cities visited this year' },
-        { num: 23957, count: true, label: 'Minutes of music on Spotify' },
-        { num: 'MLG', label: 'Based in Málaga, remote' },
+        {
+          title: 'AI Engineering from Scratch',
+          place: 'aiengineeringfromscratch.com',
+          when: 'In progress, since Nov 2026',
+        },
       ],
     },
-    contact: {
-      kicker: '↘ Open line',
-      title: ["LET'S", { br: true }, { span: 'talk' }],
-      sub: 'Got something you want to build, or just want to say hi? Write to me directly.',
-      btn: 'Transmit message',
-    },
-    footer: {
-      nav: { work: 'Work', tools: 'Tools', labs: 'Labs', about: 'About', contact: 'Contact' },
-      colA: { label: 'Write me' },
-      colB: { label: 'Where', lines: ['Málaga / Spain', 'Remote too'] },
-      colC: { label: 'Social' },
-      word1: 'WEB',
-      word2: 'DEVELOPER',
-      graffiti1: 'Hand',
-      graffiti2: 'made',
-      legal: '© 2026 — Fernando Pinilla · Málaga, ES',
-      builtWith: 'Aesthetic: Mammoth Style',
+    noShot: 'In progress · no screenshot yet',
+    topics: {
+      presentacion: {
+        title: "Hi, I'm Fernando.",
+        article: [
+          'I build sites impossible to ignore.',
+          'Frontend that also builds tools, TUIs and AI workflows. React, CSS and JavaScript on the web; Go and Node in the terminal. Code that still reads clean six months later.',
+          'To explore this portfolio, open Selected work to see the projects, try the sequencer on the mixing desk or jump to GitHub to browse the terminal and agent tools.',
+        ],
+        links: ['My projects', 'Path', 'Say hi'],
+        facts: ['Málaga · Remote', 'From stage to code'],
+      },
+      'sobre-mi': {
+        title: 'From stage',
+        article: [
+          'I used to run sound for concerts, film and ad shoots in London. Today I bring that same precision to every interface I build.',
+          'I like web development almost as much as arguing about the right order to watch Star Wars: taking a loose idea and turning it into a page that loads fast and makes sense the first time. I come from live work —concerts, shoots— where there are no second takes, and that habit of getting things right on the spot stuck with me.',
+          "Live work left me with a distrust of 'it'll be fine'. On stage there are no second takes; in code the equivalent is tests. That's why, besides websites, I now build terminal tools, games and AI agents, and the ones that matter come with tests.",
+          'I build frontend with HTML, CSS and JavaScript, keeping an eye on performance, accessibility and SEO without acting like some kind of guru. What matters to me: the site runs smooth and the code still makes sense when I come back to it months later. From Málaga, mostly remote.',
+        ],
+        links: ['Pocket Tape', 'Off the clock'],
+        facts: ['London → Málaga', `${spotify('en-US')} Spotify min`, 'Star Wars 6→11', 'No second takes'],
+      },
+      oficio: {
+        title: 'What I do',
+        article: [
+          "I've spent years crafting experiences — first live, now in the browser. The web is just another stage to put on the show.",
+          'Frontend|React and TypeScript, or bare HTML, CSS and JS, whatever the project asks for. See Work.',
+          'Design|UI/UX with character and motion (GSAP, Canvas): Two Black Cats, and the Claude Design to React flow behind Toldos.',
+          'Agency web|PHP, WordPress and PrestaShop on real client projects, built locally with Docker first.',
+          'Tools|CLIs and TUIs in Go and Node, plus a home-made video engine. See Tools.',
+        ],
+        links: ['Try the beat', 'Tech notes', 'My stack'],
+        facts: ['10+ projects', 'Hand-built'],
+      },
+      'pocket-tape': {
+        title: 'Pocket Tape',
+        article: [
+          'A small nod to my years behind the mixing desk: an eight-step sequencer running right in the browser.',
+          'It uses pure sine tones from the Web Audio API, so it starts instantly with no samples to download. Toggle steps to shift the pulse while it plays and change the tempo on the fly.',
+          'If sound depended on visual repaints, any browser hiccup would break the rhythm. So two clocks share the work: the audio clock schedules every note ahead of time and the interface simply catches up on the next free frame.',
+          'Same philosophy as a concert: the audio signal leads and the screen follows.',
+        ],
+        links: ['How it works', 'Projects'],
+        facts: ['Web Audio API'],
+      },
+      onda: {
+        title: 'Signal',
+        article: [
+          'Sometimes a complex signal fits better into 52 clean bars than into a crowded chart.',
+          'This demo combines two waves —a fast sine multiplied by a slow cosine— and takes the absolute value to draw a symmetric envelope in SVG.',
+          'Raise or lower the number of cycles to watch the crests tighten while the envelope keeps the overall rhythm. It is the kind of direct visual experiment I also enjoy in Canvas, SVG and plain CSS.',
+          'If you care about my contrast and colour tests, have a look at Hue to UI in the projects section.',
+        ],
+        links: ['Projects', 'Physics / Bounce', 'Pocket Tape'],
+        facts: ['52 bars', 'Live SVG'],
+      },
+      trabajo: {
+        title: 'Selected work',
+        article: ['Real, shipped product — from idea to deploy.'],
+        links: ['Contact'],
+        facts: [],
+      },
+      rebote: {
+        title: 'Bounce',
+        article: [
+          'An animation is not measured in milliseconds alone: how much energy survives the impact matters.',
+          'In this demo every jump spends exactly 480 ms in the air. The only difference between Soft, Medium and Firm is the exponential damping that calms the bounces after touchdown.',
+          'Try them side by side. Live or on screen, removing leftover wobble without clipping the gesture feels much cleaner and more precise.',
+          'When a transition feels slow, often it does not need speeding up — just a better landing.',
+        ],
+        links: ['Read the note', 'Projects'],
+        facts: ['480 ms'],
+      },
+      stack: {
+        title: 'My stack',
+        article: [
+          "The tools I build with. I pick whatever makes the work fast, accessible and easy to maintain — not whatever's trending.",
+          'Frontend|React, TypeScript, JavaScript, HTML5, Modern CSS, GSAP, Canvas.',
+          'Backend|Node.js, PHP, MySQL, REST APIs.',
+          'Tooling|Git, Docker, Vite, Figma.',
+          'Tools and AI|Go, Bubble Tea, Ink, GJS, Claude Code, Agents.',
+        ],
+        links: ['GitHub', 'Projects'],
+        facts: ['Web + CLI'],
+      },
+      notas: {
+        title: 'Steady tempo',
+        article: [
+          'Steady tempo in the browser',
+          'At 120 beats per minute an eighth note lasts 125 ms. Fire notes from an ordinary main-thread timer and any heavy render delays the pulse.',
+          'Pocket Tape checks the Web Audio hardware clock every 25 ms and schedules the notes falling within the next 110 ms. The sound lands on time and the visual highlight is drawn on the next available frame.',
+          'Why a 110 ms window? A wider one would survive longer stalls, but would respond more slowly when you toggle a step live.',
+          'It is the same rule I apply to my projects: keep critical logic apart from the visual layer and test the edge cases.',
+        ],
+        links: ['Try it', 'Next note', 'Projects'],
+        facts: ['125 ms', '120 bpm', '01 / 02'],
+      },
+      'notas-rebote': {
+        title: 'Good landing',
+        article: [
+          'When does a bounce feel firm?',
+          'If you time a transition from its start to the last pixel of wobble, the eye perceives the end much earlier: right when the main movement lands.',
+          'The demo splits the curve at impact. Half a sine arc carries the jump; on touchdown an exponential decay takes over and sets the height of the bounces.',
+          'Soft, Medium and Firm share the same rhythm between bounces: only the damping changes. A good setting gives real weight without cutting the flight short.',
+        ],
+        links: ['Try it', 'First note', 'Projects'],
+        facts: ['480 ms', '02 / 02'],
+      },
+      github: {
+        title: 'GitHub',
+        article: [
+          'Besides websites, I build terminal tools, games, plugins and automations. Each link opens the code or the public page.',
+        ],
+        links: ['My stack', 'Projects'],
+        facts: [],
+      },
+      trayectoria: {
+        title: '23—26',
+        article: ['Web agency experience, a DAW degree and continuous learning in AI engineering.'],
+        links: ['Projects', "Let's talk", 'My stack'],
+        facts: ['NetSolutions', 'DAW · Cesur', 'Málaga, ES'],
+      },
+      fuera: {
+        title: 'Off the clock',
+        article: [
+          "I've spent years crafting experiences — first live among mixing desks, stages and TV studios in London; now from the browser in Málaga.",
+          'Live sound|Years of live, film and advertising work where a single dropout had no retake.',
+          'Playground (Labs)|Three loose experiments: a hover dock, a Canvas 404 and a menu that opens and closes. No frameworks, just HTML, CSS and JS.',
+          `Other interests|${FIGURES.citiesThisYear} cities visited this year, ${spotify('en-US')} minutes of music on Spotify, code-animated videos on the AskPloc channel and my sacred Star Wars order: 6, 7, 8, 1, 2, 3, 9, 10, 11.`,
+        ],
+        links: [],
+        facts: [`${FIGURES.citiesThisYear} cities`],
+      },
+      contacto: {
+        title: 'Say hi',
+        article: [
+          'Got something you want to build, or just want to say hi? Write to me directly.',
+          "I'm based in Málaga (Spain) and also work remotely on frontend projects, product sites, Figma builds or custom tools.",
+          'If you would rather skip the form, use my email or connect on LinkedIn and GitHub.',
+          'Tell me what you need to build, by when and any useful context — I answer straight.',
+        ],
+        links: [],
+        facts: ['Málaga · Remote'],
+      },
     },
   },
 }
+
+/** Public repos picked by hand for the GitHub panel: no call to the GitHub API */
+export const GITHUB_PICKS: readonly ToolId[] = ['spotify-cli', 'colmena', 'conversor-de-imagen']

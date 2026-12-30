@@ -4,7 +4,7 @@ import { useStore } from './store'
 const saved = () => JSON.parse(localStorage.getItem('fp_prefs') ?? '{}').state
 
 beforeEach(() => {
-  useStore.setState({ lang: 'es', cvOpen: false })
+  useStore.setState({ lang: 'es' })
 })
 
 describe('language', () => {
@@ -21,16 +21,5 @@ describe('language', () => {
     await useStore.persist.rehydrate()
 
     expect(useStore.getState().lang).toBe('es')
-  })
-})
-
-describe('CV panel', () => {
-  it('opens and closes, and is never persisted', () => {
-    useStore.getState().openCv()
-    expect(useStore.getState().cvOpen).toBe(true)
-    expect(saved()).not.toHaveProperty('cvOpen')
-
-    useStore.getState().closeCv()
-    expect(useStore.getState().cvOpen).toBe(false)
   })
 })
