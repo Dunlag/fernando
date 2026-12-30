@@ -242,7 +242,11 @@ const Wall = forwardRef<HTMLElement>(function Wall(_, ref) {
           {indices.map((i) => (
             <Fragment key={i}>{tiles[i]}</Fragment>
           ))}
-          {c === 0 && <LangSwitch />}
+          {c === 0 && (
+            <div className="lang-slot">
+              <LangSwitch />
+            </div>
+          )}
         </div>
       ))}
     </main>

@@ -83,7 +83,7 @@ input, textarea, a {
 }
 
 .col-1 .tile--intro,
-.col-1 > .lang-switch {
+.col-1 > .lang-slot {
   grid-row: 1;
   grid-column: 1;
 }
@@ -198,9 +198,16 @@ input, textarea, a {
   z-index: 1;
 }
 
+/* cq units resolve where they are used: the slot over the intro tile measures the same box */
+.tile,
+.lang-slot {
+  --meta-top: min(5cqw, 8cqh);
+  --meta-size: min(6.5cqw, 9cqh);
+}
+
 .tile > span:not(.cut):first-child,
 .tile--work > .work-meta {
-  margin-top: min(5cqw, 8cqh);
+  margin-top: var(--meta-top);
 }
 
 /* the last text of the tile, even with decorative pieces after it */
@@ -232,7 +239,7 @@ input, textarea, a {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: min(6.5cqw, 9cqh);
+  font-size: var(--meta-size);
   letter-spacing: -0.025em;
 }
 
@@ -249,7 +256,8 @@ input, textarea, a {
 
 /* 0 intro */
 .intro-big {
-  font-size: min(23.5cqw, 28cqh);
+  /* the last limit reserves the clock row, the button under it and a two-line hint (very wide panels) */
+  font-size: min(23.5cqw, 28cqh, (100cqh - 2 * var(--meta-top) - 5.5 * var(--meta-size)) / 1.96);
   line-height: 0.98;
 }
 
@@ -1361,7 +1369,7 @@ input, textarea, a {
 
   [data-area="name"],
   .col-1 .tile--intro,
-  .col-1 > .lang-switch { grid-area: name; }
+  .col-1 > .lang-slot { grid-area: name; }
   [data-area="face"]  { grid-area: face; }
   [data-area="craft"] { grid-area: craft; }
   [data-area="tape"]  { grid-area: tape; }
@@ -1388,10 +1396,13 @@ input, textarea, a {
     object-position: 62% 35%;
   }
 
-  .meta,
-  .hint,
+  .tile,
+  .lang-slot {
+    --meta-size: clamp(10px, 8cqw, 19px);
+  }
+
   .tile--work > .work-meta {
-    font-size: clamp(10px, 8cqw, 19px);
+    font-size: var(--meta-size);
   }
 
   .tile--work > .work-meta {
@@ -1519,10 +1530,24 @@ input, textarea, a {
   line-height: 1;
 }
 
-.col-1 > .lang-switch {
-  align-self: start;
-  justify-self: end;
-  margin: clamp(24px, min(5vh, 6vw), 44px) 8px 0 0;
+/* over the intro tile: the button hangs just under the clock row, whatever its size */
+.col-1 > .lang-slot {
+  container-type: size;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.lang-slot > .lang-switch {
+  min-width: max(36px, 2.6em);
+  min-height: max(24px, 1.9em);
+  margin: calc(var(--meta-top) + var(--meta-size) * 1.2) 8px 0 0;
+  font-size: max(clamp(11px, 1vw, 15px), var(--meta-size) * 0.55);
+  pointer-events: auto;
 }
 
 .lang-switch:hover,

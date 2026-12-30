@@ -14,6 +14,13 @@ const sizes = [
   [390, 844],
   [320, 568],
   [844, 390],
+  [2560, 1080],
+  [2536, 900],
+  [1920, 1080],
+  [1886, 900],
+  [1366, 650],
+  [1280, 600],
+  [1024, 500],
 ]
 const data = readFileSync('src/data/index.ts', 'utf8')
 const ids = (name) =>
@@ -112,8 +119,10 @@ for (const [w, h] of sizes)
               `overflow in ${c.dataset.area} ${c.scrollWidth - c.clientWidth}w ${c.scrollHeight - c.clientHeight}h`,
             )
           const box = c.getBoundingClientRect()
-          const slack = c.matches('.tile--years, .tile--work, .tile--hello') ? 11 : 1
-          for (const [t, r] of texts(c))
+          const big = c.matches('.tile--years, .tile--work, .tile--hello')
+          for (const [t, r] of texts(c)) {
+            // the glyph box of the big type overshoots its line in proportion to its size
+            const slack = big ? Math.max(11, r.height * 0.1) : 1
             if (
               r.left < box.left - 1 ||
               r.right > box.right + 1 ||
@@ -123,6 +132,7 @@ for (const [w, h] of sizes)
               out.push(
                 `cut in cell ${c.dataset.area} "${t}" ${Math.round(r.right - box.right)}r ${Math.round(r.bottom - box.bottom)}b ${Math.round(box.left - r.left)}l ${Math.round(box.top - r.top)}t`,
               )
+          }
           for (const el of c.querySelectorAll(
             'a,button,input,textarea,img,svg.back-svg,.pads,.stepper,.landings,.field',
           )) {
@@ -163,18 +173,40 @@ for (const [w, h] of sizes)
           for (const [t, r] of texts(spread.querySelector('.sheet-foot')))
             if (r.right > sheet.right || r.bottom > sheet.bottom) out.push(`foot cut "${t}"`)
         } else {
-          const sw = document.querySelector('.col-1 > .lang-switch').getBoundingClientRect()
-          for (const [t, r] of texts(document.querySelector('.tile--intro')))
-            if (r.left < sw.right && r.right > sw.left && r.top < sw.bottom - 6 && r.bottom > sw.top)
-              out.push(`lang switch overlaps "${t}"`)
+          // time, language button, name and cats never touch each other
+          const big = document.querySelector('.intro-big')
+          const block = big.getBoundingClientRect()
+          // one box per line of the name: the glyphs' width, the line box's height
+          const lines = [...big.childNodes]
+            .filter((n) => n.nodeType === Node.TEXT_NODE)
+            .map((n, i) => {
+              const range = document.createRange()
+              range.selectNodeContents(n)
+              const { left, right } = range.getBoundingClientRect()
+              const top = block.top + (i * block.height) / 2
+              return { left, right, top, bottom: top + block.height / 2 }
+            })
+          const mark = big.querySelector('.brand-mark').getBoundingClientRect()
+          const boxes = [
+            ['clock', document.querySelector('.clock').getBoundingClientRect()],
+            ['switch', document.querySelector('.wall .lang-switch').getBoundingClientRect()],
+            ['name', ...lines],
+            ['cats', mark],
+          ]
+          boxes.forEach(([a, ...ra], i) =>
+            boxes.slice(i + 1).forEach(([b, ...rb]) => {
+              for (const p of ra)
+                for (const q of rb) {
+                  const x = Math.min(p.right, q.right) - Math.max(p.left, q.left)
+                  const y = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top)
+                  if (x > 0.5 && y > 0.5) out.push(`overlap ${a}/${b} ${Math.round(x)}x${Math.round(y)}`)
+                }
+            }),
+          )
           // the cats sit on the PINILLA line, inside their tile
-          const name = document.querySelector('.intro-big')
-          const range = document.createRange()
-          range.selectNodeContents([...name.childNodes].find((n) => n.textContent === 'PINILLA'))
-          const line = range.getBoundingClientRect()
-          const mark = name.querySelector('.brand-mark').getBoundingClientRect()
-          const tile = name.closest('.tile').getBoundingClientRect()
-          if (mark.left < line.right || mark.right > tile.right || mark.top < line.top || mark.bottom > line.bottom)
+          const line = lines[1]
+          const tile = big.closest('.tile').getBoundingClientRect()
+          if (mark.left < line.right || mark.right > tile.right || mark.top < line.top || mark.bottom > line.bottom + 1)
             out.push(`mark off the name line ${Math.round(mark.right - tile.right)}r`)
         }
         return out

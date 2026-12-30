@@ -7,7 +7,6 @@ export default function LangSwitch() {
     <button
       type="button"
       className="lang-switch"
-      data-area="name"
       aria-label={wall.switchLabel}
       onClick={() => setLang(wall.switchTo === 'EN' ? 'en' : 'es')}
     >
