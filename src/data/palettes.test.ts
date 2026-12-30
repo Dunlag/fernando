@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { applyPalette, PALETTES, TOKENS } from './palettes'
 
@@ -54,5 +55,17 @@ describe('palettes', () => {
     applyPalette(PALETTES)
     expect(applied()).toMatch(/^#/)
     expect(document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content).toBe(applied())
+  })
+})
+
+describe('signal colours', () => {
+  it('are declared once, in the :root block of wall.css, and nowhere else is a colour written', () => {
+    const css = readFileSync('src/styles/wall.css', 'utf8')
+    const root = /:root \{[^}]*\}/.exec(css)![0]
+    expect(root.match(/--signal-[a-z]+(?=:)/g)).toHaveLength(6)
+    // outside that block: no new declaration and no hand-written colour (the grain's SVG filter has none)
+    const rest = css.replace(root, '')
+    expect(rest).not.toMatch(/--signal-[a-z]+\s*:/)
+    expect(rest).not.toMatch(/#[0-9a-f]{3,8}\b|\b(rgb|hsl)a?\(/i)
   })
 })
