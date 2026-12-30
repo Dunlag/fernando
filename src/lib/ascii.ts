@@ -3,27 +3,40 @@ import { rippleDelay, TURN_IN, TURN_OUT } from './flip'
 
 const RAMP = ' .:-=+*#%@'
 const NOISE = '01<>/\\{}[]#$%&*+=?'
-const INK = '#151210'
-const PAPER = '#F7F3E7'
+const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim()
 const noise = () => NOISE[(Math.random() * NOISE.length) | 0]
 
 function overlay() {
   const canvas = document.body.appendChild(document.createElement('canvas'))
   canvas.className = 'ascii-overlay'
   canvas.setAttribute('aria-hidden', 'true')
-  const dpr = Math.min(devicePixelRatio || 1, 2)
-  canvas.width = innerWidth * dpr
-  canvas.height = innerHeight * dpr
   const ctx = canvas.getContext('2d')!
-  ctx.scale(dpr, dpr)
-  const size = Math.max(10, Math.round(innerWidth / 110))
-  ctx.font = `700 ${size}px ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace`
-  ctx.textBaseline = 'top'
-  return { canvas, ctx, cw: ctx.measureText('M').width, ch: size * 1.12 }
+  const grid = { canvas, ctx, cw: 0, ch: 0, width: 0, height: 0, fit }
+  /** Sizes the canvas and its character grid to the window; true when that changed. */
+  function fit() {
+    if (grid.width === innerWidth && grid.height === innerHeight) return false
+    grid.width = innerWidth
+    grid.height = innerHeight
+    const dpr = Math.min(devicePixelRatio || 1, 2)
+    canvas.width = innerWidth * dpr
+    canvas.height = innerHeight * dpr
+    ctx.scale(dpr, dpr)
+    const size = Math.max(10, Math.round(innerWidth / 110))
+    ctx.font = `700 ${size}px ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace`
+    ctx.textBaseline = 'top'
+    grid.cw = ctx.measureText('M').width
+    grid.ch = size * 1.12
+    return true
+  }
+  fit()
+  return grid
 }
 
+/** Layout box of a tile, ignoring the flip that may be turning it (the wall fills the viewport). */
+const boxOf = (el: HTMLElement) => new DOMRect(el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight)
+
 const colorOf = (tile: HTMLElement) =>
-  tile.classList.contains('tile--photo') ? PAPER : getComputedStyle(tile).backgroundColor
+  tile.classList.contains('tile--photo') ? token('paper') : getComputedStyle(tile).backgroundColor
 
 /** Drives `frame(elapsed)` until it returns false; a hidden tab ends it. Returns the cleanup. */
 function run(canvas: HTMLCanvasElement, frame: (elapsed: number) => boolean, onEnd?: () => void) {
@@ -49,10 +62,13 @@ function run(canvas: HTMLCanvasElement, frame: (elapsed: number) => boolean, onE
 
 /** Opening a panel: characters fill each tile exactly while it is edge-on, with the same delays as the flip. */
 export function ripple(tiles: HTMLElement[], rects: DOMRect[], s: number) {
-  const { canvas, ctx, cw, ch } = overlay()
+  const grid = overlay()
+  const { canvas, ctx } = grid
   const cells = rects.map((r, i) => ({ r, color: colorOf(tiles[i]), delay: rippleDelay(rects, s, i) }))
   const span = TURN_OUT + TURN_IN
   return run(canvas, (elapsed) => {
+    if (grid.fit()) cells.forEach((cell, i) => (cell.r = boxOf(tiles[i])))
+    const { cw, ch } = grid
     ctx.clearRect(0, 0, innerWidth, innerHeight)
     for (const { r, color, delay } of cells) {
       const p = (elapsed - delay) / span
@@ -74,28 +90,37 @@ const SCAN = 1700
 
 /** First load: the wall printed as an ASCII blueprint that a scan line turns into the real one. */
 export function entrance(tiles: HTMLElement[], onEnd: () => void) {
-  const { canvas, ctx, cw, ch } = overlay()
-  const rows = Math.ceil(innerHeight / ch)
-  const panels = tiles.map((tile) => {
-    const r = tile.getBoundingClientRect()
-    return {
-      color: colorOf(tile),
-      photo: tile.classList.contains('tile--photo'),
-      label: (tile.getAttribute('aria-label') ?? tile.textContent ?? '')
-        .trim()
-        .split(/[,.\d]/)[0]
-        .toUpperCase(),
-      x0: Math.floor(r.left / cw),
-      x1: Math.ceil(r.right / cw),
-      y0: Math.floor(r.top / ch),
-      y1: Math.ceil(r.bottom / ch) - 1,
-    }
-  })
-  const events = ['keydown', 'pointerdown', 'resize', 'hashchange']
+  const grid = overlay()
+  const { canvas, ctx } = grid
+  const [ink, paper, scanline] = ['ink', 'paper', 'accent-4'].map(token)
+  const layout = () => {
+    const { cw, ch } = grid
+    return tiles.map((tile) => {
+      const r = boxOf(tile)
+      return {
+        color: colorOf(tile),
+        photo: tile.classList.contains('tile--photo'),
+        label: (tile.getAttribute('aria-label') ?? tile.textContent ?? '')
+          .trim()
+          .split(/[,.\d]/)[0]
+          .trim()
+          .toUpperCase(),
+        x0: Math.floor(r.left / cw),
+        x1: Math.ceil(r.right / cw),
+        y0: Math.floor(r.top / ch),
+        y1: Math.ceil(r.bottom / ch) - 1,
+      }
+    })
+  }
+  let panels = layout()
+  const events = ['keydown', 'pointerdown', 'hashchange']
   const finish = run(
     canvas,
     (elapsed) => {
-      ctx.fillStyle = INK
+      if (grid.fit()) panels = layout()
+      const { cw, ch } = grid
+      const rows = Math.ceil(innerHeight / ch)
+      ctx.fillStyle = ink
       ctx.fillRect(0, 0, innerWidth, innerHeight)
       const scan = elapsed < PRINT ? -1 : ((elapsed - PRINT) / (SCAN - PRINT)) * (rows + 6)
       const density = Math.min(1, elapsed / PRINT)
@@ -116,15 +141,15 @@ export function entrance(tiles: HTMLElement[], onEnd: () => void) {
         const typed = p.label.slice(0, Math.max(0, ((elapsed - 120) / 18) | 0))
         if (!typed) continue
         const text = ` ${typed.slice(0, p.x1 - p.x0 - 4)} `
-        ctx.fillStyle = INK
+        ctx.fillStyle = ink
         ctx.fillRect((p.x0 + 1) * cw, (p.y0 + 2) * ch, text.length * cw, ch)
-        ctx.fillStyle = PAPER
+        ctx.fillStyle = paper
         ctx.fillText(text, (p.x0 + 1) * cw, (p.y0 + 2) * ch)
       }
       if (scan >= 0) {
         const edge = Math.max(0, scan - 3) * ch
         ctx.clearRect(0, 0, innerWidth, edge)
-        ctx.fillStyle = '#FF5739'
+        ctx.fillStyle = scanline
         ctx.fillRect(0, edge, innerWidth, 3)
       }
       return elapsed < SCAN + 120

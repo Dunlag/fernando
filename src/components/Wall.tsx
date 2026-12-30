@@ -1,11 +1,12 @@
 import { forwardRef, Fragment, useEffect, useState, type ReactNode } from 'react'
-import { DATA, type TopicId } from '../data/index'
+import { DATA, PATH_YEARS, type TopicId } from '../data/index'
 import { useLang } from '../store'
 import { AREAS, COL_GROUPS } from '../mural/geometry'
 import { HOME, openPanel } from '../mural/route'
 import { projectCount } from '../mural/topics'
 import LangSwitch from './LangSwitch'
 import QrSticker from './QrSticker'
+import Symbol from './Symbol'
 import Waveform from './Waveform'
 
 const A = import.meta.env.BASE_URL + 'assets/about/'
@@ -58,7 +59,7 @@ const Wall = forwardRef<HTMLElement>(function Wall(_, ref) {
     <h1 className="h1-wrap">
       {panel(
         'presentacion',
-        'tile--pink tile--intro',
+        'tile--accent-1 tile--intro',
         <>
           <span className="meta">
             <span>Málaga, ES</span> <Clock />
@@ -67,7 +68,7 @@ const Wall = forwardRef<HTMLElement>(function Wall(_, ref) {
             FERNANDO
             <br />
             PINILLA
-            <span className="burst" aria-hidden="true" />
+            <Symbol />
           </span>{' '}
           <span className="hint">{t.hint}</span>
         </>,
@@ -78,7 +79,7 @@ const Wall = forwardRef<HTMLElement>(function Wall(_, ref) {
     photo('pocket-tape', 'tile--tape', 'mesa-sonido', alt.desk, t.tape),
     panel(
       'onda',
-      'tile--orange tile--wave',
+      'tile--accent-4 tile--wave',
       <>
         <Waveform className="waveform" cycles={3} />
         <span>{t.demos}</span>
@@ -86,7 +87,7 @@ const Wall = forwardRef<HTMLElement>(function Wall(_, ref) {
     ),
     panel(
       'trabajo',
-      'tile--blue tile--work',
+      'tile--accent-2 tile--work',
       <>
         <span className="cut" aria-hidden="true" />
         <span className="meta work-meta">
@@ -98,7 +99,7 @@ const Wall = forwardRef<HTMLElement>(function Wall(_, ref) {
     photo('rebote', 'tile--skate', 'escenario', alt.stage, t.skate),
     panel(
       'stack',
-      'tile--green tile--stack',
+      'tile--accent-3 tile--stack',
       <>
         <span className="symbol" aria-hidden="true">
           <svg viewBox="0 0 220 104" fill="none" stroke="currentColor" strokeWidth="15">
@@ -124,7 +125,7 @@ const Wall = forwardRef<HTMLElement>(function Wall(_, ref) {
     ),
     panel(
       'github',
-      'tile--pink tile--github',
+      'tile--accent-1 tile--github',
       <>
         <span>GitHub</span>
         <QrSticker />
@@ -132,10 +133,12 @@ const Wall = forwardRef<HTMLElement>(function Wall(_, ref) {
     ),
     panel(
       'trayectoria',
-      'tile--orange tile--years',
+      'tile--accent-4 tile--years',
       <>
         <span className="big years-big">
-          <span>23</span> <span className="rule" aria-hidden="true" /> <span>26</span>
+          <span>{PATH_YEARS.from}</span> <span className="rule" aria-hidden="true" />
+          <span className="sr-only">—</span>
+          <span>{PATH_YEARS.to}</span>
         </span>{' '}
         <span>{t.years}</span>
       </>,
@@ -143,7 +146,7 @@ const Wall = forwardRef<HTMLElement>(function Wall(_, ref) {
     photo('fuera', 'tile--off', 'plato', alt.studio, t.off),
     panel(
       'contacto',
-      'tile--blue tile--hello',
+      'tile--accent-2 tile--hello',
       <>
         <span className="big hello-big">{lines(t.helloBig)}</span> <span className="meta">{t.open}</span>
       </>,

@@ -23,14 +23,15 @@ This is a **personal portfolio website** built with **React 18 + TypeScript + Vi
 ```
 root/
   index.html           # Vite entry: meta, canonical, Open Graph, JSON-LD
-  vite.config.ts       # base '/fernando/', Vitest, build-only CSP <meta> (hashes inline scripts)
+  vite.config.ts       # base '/fernando/', Vitest, palette <script> in <head>, build-only CSP <meta> (hashes inline scripts)
   scripts/check-layout.mjs  # headless checks of the built site (needs a local Chrome)
   src/
     App.tsx            # wall + open view + tab title + entrance
     data/index.ts      # single source of truth for content and types: PROJECTS, PROJECT_COPY, AGENCY,
-                       #   TOOLS, TOOL_COPY, EXPERIMENTS, FIGURES, CONTACT, CV_URL, DATA.<lang>
+                       #   TOOLS, TOOL_COPY, EXPERIMENTS, FIGURES, PATH_YEARS, CONTACT, CV_URL, DATA.<lang>
+    data/palettes.ts     # the colour palettes and applyPalette (also read by vite.config.ts)
     mural/             # geometry (grid, slots), route (hash), topics (blocks around each panel)
-    components/        # Wall, Spread (open panel), Sheet (paged text), Ficha (card), demos, QrSticker
+    components/        # Wall, Spread (open panel), Sheet (paged text), Ficha (card), demos, QrSticker, Symbol (mark beside the name)
     lib/               # flip, ascii, intro, tape (Web Audio), fit (text), demo, useMedia
     styles/wall.css
   public/              # assets/ (screenshots, CV PDFs, favicon), fonts/, projects/marathon-concept/
@@ -68,7 +69,7 @@ Agency sites go in `AGENCY` (leave `url` out if the site is offline). Personal f
 
 ## Design
 
-Tokens (`--ink`, `--paper`, `--pink`, `--blue`, `--green`, `--orange`) are in `:root` of `wall.css`. The wall has two layouts, split at `max-aspect-ratio: 11/10`; nothing scrolls the page. Around an open panel only a few cells are free (6 at worst): blocks marked essential in `mural/topics.ts` (contact, CV, links, demo controls) are never dropped, so keep them at five or fewer per topic (a test checks it).
+Colours are the tokens `--ink`, `--paper` and `--accent-1` to `--accent-4`, defined only in `data/palettes.ts`: an inline script in `<head>` draws a palette on every load (never the previous one) and also writes `theme-color`. No colour is written by hand elsewhere (except the static `favicon.svg`); a test keeps every palette at 4.5:1. The wall has two layouts, split at `max-aspect-ratio: 11/10`; nothing scrolls the page. Around an open panel only a few cells are free (6 at worst): blocks marked essential in `mural/topics.ts` (contact, CV, links, demo controls) are never dropped, so keep them at five or fewer per topic (a test checks it).
 
 ## Working Rule: Leave Nothing Behind
 
@@ -86,7 +87,7 @@ Keep the code and the repo as clean as possible, always. This is a general rule,
 - **No CMS, no markdown content files** — text is in `src/data/index.ts`, both languages together.
 - **Asset paths**: never hardcode `/fernando/`; use `import.meta.env.BASE_URL` (the `A` prefix).
 - **Testing**: `npm run lint`, `format:check`, `test` and `build` must pass (CI). After visual changes run `npm run build && npm run check:layout`.
-- **Motion**: with `prefers-reduced-motion` there is no flip, entrance or transition, and the ASCII chunk is not downloaded.
+- **Motion**: the ASCII entrance plays on every load of the wall (not on a direct link), survives window resizes and is skipped by a key or tap. With `prefers-reduced-motion` there is no flip, entrance or transition, and the ASCII chunk is not downloaded.
 - **CSP**: production builds ship a strict policy (`vite.config.ts`); new origins must be added there.
 - **No `any`**, no `@ts-` comments.
 - **Deployment**: pushing to `main` publishes through `.github/workflows/deploy.yml`.

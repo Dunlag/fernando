@@ -140,6 +140,10 @@ export const CV_URL: Record<Lang, string> = {
 /** Personal figures that go stale: change them here and nowhere else */
 export const FIGURES = { year: 2026, citiesVisited: 9, spotifyMinutes: 34387 }
 
+/** Two-digit years of the path panel: its title, its tile and the tile's accessible name */
+export const PATH_YEARS = { from: 23, to: 27 }
+const pathRange = `${PATH_YEARS.from}—${PATH_YEARS.to}`
+
 export const CONTACT = {
   email: 'fernando.pinilla85@gmail.com',
   github: 'https://github.com/Dunlag',
@@ -734,7 +738,7 @@ export const DATA: Record<Lang, Copy> = {
       },
       trabajo: {
         title: 'Trabajo selecto',
-        article: ['Proyectos reales, prototipos y recreaciones — de la idea al deploy.'],
+        article: ['Lo que he construido, lo último primero.'],
         links: ['Contacto'],
         facts: [],
       },
@@ -793,7 +797,7 @@ export const DATA: Record<Lang, Copy> = {
         facts: [],
       },
       trayectoria: {
-        title: '23—26',
+        title: pathRange,
         article: ['Experiencia en agencia web, formación DAW y aprendizaje continuo en ingeniería de IA.'],
         links: ['Proyectos', 'Hablemos', 'Mi stack'],
         facts: ['NetSolutions', 'DAW · Cesur', 'Málaga, ES'],
@@ -991,7 +995,7 @@ export const DATA: Record<Lang, Copy> = {
       },
       trabajo: {
         title: 'Selected work',
-        article: ['Real projects, prototypes and recreations — from idea to deploy.'],
+        article: ["What I've built, latest first."],
         links: ['Contact'],
         facts: [],
       },
@@ -1050,7 +1054,7 @@ export const DATA: Record<Lang, Copy> = {
         facts: [],
       },
       trayectoria: {
-        title: '23—26',
+        title: pathRange,
         article: ['Web agency experience, a DAW degree and continuous learning in AI engineering.'],
         links: ['Projects', "Let's talk", 'My stack'],
         facts: ['NetSolutions', 'DAW · Cesur', 'Málaga, ES'],

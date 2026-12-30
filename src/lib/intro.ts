@@ -11,17 +11,10 @@ export async function loadAscii(): Promise<Ascii | undefined> {
   return ascii
 }
 
-/** First visit of the session: ASCII entrance. Any key or touch skips it. */
+/** Every load of the wall: ASCII entrance. Any key or touch skips it. */
 export function runIntro(tiles: HTMLElement[]): () => void {
   let cancel = () => {}
   if (media(REDUCED) || !window.CanvasRenderingContext2D) return cancel
-  try {
-    if (sessionStorage.getItem('fp_printed')) {
-      void loadAscii()
-      return cancel
-    }
-    sessionStorage.setItem('fp_printed', '1')
-  } catch {}
   // hides the wall while the chunk arrives, so it does not flash before the blueprint
   const cover = document.body.appendChild(document.createElement('div'))
   cover.className = 'intro-cover'

@@ -25,7 +25,7 @@ Mi portfolio como desarrollador web en Málaga: un mural a pantalla completa de 
 | TypeScript (estricto) | El contenido está tipado: un proyecto sin texto en un idioma no compila. |
 | Zustand 5 | Idioma y estado de las demos compartidos sin pasar props. |
 | Web Animations y canvas | Giro de paneles, entrada y transición en ASCII (cargadas aparte; ninguna con `prefers-reduced-motion`). |
-| CSS plano | Tokens como variables CSS, sin framework. |
+| CSS plano | Tokens como variables CSS, sin framework; la paleta cambia en cada carga (`src/data/palettes.ts`). |
 | Vitest + Testing Library | Capturas existentes, textos en ambos idiomas, direcciones, teclado y ningún enlace esencial omitido en móvil. |
 | playwright-core | `npm run check:layout`: desbordes, teclado y animaciones en Chrome headless sobre la compilación. |
 
@@ -53,7 +53,7 @@ Todo el texto está en `src/data/index.ts`, una vez por idioma. Para añadir un 
 
 ## Límites
 
-- La entrada se ve una vez por sesión, se salta con cualquier tecla o toque y no aparece en enlaces directos.
+- La entrada se ve en cada carga de la portada, se salta con cualquier tecla o toque y no aparece en enlaces directos.
 - No hay medición de rendimiento publicada (Lighthouse u otra).
 - El repositorio no declara licencia: el código se publica para consulta, sin permiso de reutilización. Las fuentes Anton y Archivo llevan su licencia OFL en `public/fonts/`.
 
@@ -104,7 +104,7 @@ npm run dev        # http://localhost:5173/fernando/
 
 ### Content and limits
 
-All copy and types live in `src/data/index.ts`. To add a project: an entry in `PROJECTS`, its `title` and `desc` in both `PROJECT_COPY.es` and `.en`, and WebP screenshots in `public/assets/<project>/`. The counter, the index (newest first) and the card follow. The entrance plays once per session and is skipped by any key or tap. No performance measurement is published. The repository declares no licence; the Anton and Archivo fonts carry their OFL licence in `public/fonts/`.
+All copy and types live in `src/data/index.ts`. To add a project: an entry in `PROJECTS`, its `title` and `desc` in both `PROJECT_COPY.es` and `.en`, and WebP screenshots in `public/assets/<project>/`. The counter, the index (newest first) and the card follow. The entrance plays on every load of the wall and is skipped by any key or tap; the colour palette changes on every load. No performance measurement is published. The repository declares no licence; the Anton and Archivo fonts carry their OFL licence in `public/fonts/`.
 
 ### Deployment
 

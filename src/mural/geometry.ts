@@ -1,18 +1,18 @@
 /** The 13-panel grid: colours, areas, columns and where the reading sheet goes. */
 export const COLORS = [
-  'pink',
-  'blue',
+  'accent-1',
+  'accent-2',
   'paper',
-  'green',
-  'orange',
+  'accent-3',
+  'accent-4',
   'paper',
-  'pink',
-  'green',
-  'blue',
-  'orange',
-  'pink',
+  'accent-1',
+  'accent-3',
+  'accent-2',
+  'accent-4',
+  'accent-1',
   'paper',
-  'blue',
+  'accent-2',
 ] as const
 
 export const AREAS = [

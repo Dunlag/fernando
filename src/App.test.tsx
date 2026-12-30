@@ -3,7 +3,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import ProjectIndex from './components/ProjectIndex'
 import { pageCount } from './components/Sheet'
-import { AGENCY, DATA, newestFirst, PROJECT_COPY, TOOL_COPY, PROJECTS_COMMON, type Project } from './data/index'
+import {
+  AGENCY,
+  DATA,
+  newestFirst,
+  PATH_YEARS,
+  PROJECT_COPY,
+  TOOL_COPY,
+  PROJECTS_COMMON,
+  type Project,
+} from './data/index'
 import { stop, togglePlay, useDemo } from './lib/demo'
 import { blocksFor } from './mural/topics'
 import { useStore } from './store'
@@ -195,6 +204,19 @@ describe('cards', () => {
     expect(screen.queryByText(DATA.es.ui.keysHint)).toBeNull()
     expect(screen.getByRole('button', { name: new RegExp(DATA.es.ui.prevItem) })).toBeTruthy()
     vi.unstubAllGlobals()
+  })
+
+  it('names the path panel and its tile with the same years in both languages', async () => {
+    render(<App />)
+    for (const lang of ['es', 'en'] as const) {
+      act(() => useStore.getState().setLang(lang))
+      const range = `${PATH_YEARS.from}—${PATH_YEARS.to}`
+      const tile = screen.getByRole('button', { name: new RegExp(DATA[lang].wall.years) })
+      expect(tile.textContent).toContain(`—${PATH_YEARS.to}`)
+      expect(tile.textContent).toContain(String(PATH_YEARS.from))
+      expect(DATA[lang].topics.trayectoria.title).toBe(range)
+    }
+    act(() => useStore.getState().setLang('es'))
   })
 
   it('show the credit note of a screenshot and the placeholder when there is none', async () => {

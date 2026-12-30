@@ -66,7 +66,7 @@ function entries(topic: 'trabajo' | 'github', lang: Lang, t: Copy): Entry[] {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
-const COLORS = ['blue', 'pink', 'green', 'orange']
+const COLORS = ['accent-2', 'accent-1', 'accent-3', 'accent-4']
 
 function Action({ look, url, label, hint }: { look: string; url: string; label: string; hint: string }) {
   return (

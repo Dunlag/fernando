@@ -42,10 +42,10 @@ export default function QrSticker() {
   return (
     <svg className="qr" viewBox={`-3 -3 ${S + 7} ${S + 7}`} preserveAspectRatio="xMinYMax meet" aria-hidden="true">
       <g transform={`rotate(-5 ${S / 2} ${S / 2})`}>
-        <rect x="1.2" y="1.2" width={S} height={S} fill="#759FFA" />
-        <rect width={S} height={S} fill="#F7F3E7" stroke="#151210" strokeWidth=".35" />
-        <rect x={S / 2 - 3.5} y="-1.1" width="7" height="2.2" fill="#46D986" transform={`rotate(4 ${S / 2} 0)`} />
-        <g transform="translate(2 2)" fill="#151210">
+        <rect x="1.2" y="1.2" width={S} height={S} className="qr-shadow" />
+        <rect width={S} height={S} className="qr-paper" strokeWidth=".35" />
+        <rect x={S / 2 - 3.5} y="-1.1" width="7" height="2.2" className="qr-tape" transform={`rotate(4 ${S / 2} 0)`} />
+        <g transform="translate(2 2)" className="qr-ink">
           {ROWS.flatMap((row, y) =>
             [...row].map(
               (bit, x) => bit === '1' && !inEye(x, y) && <circle key={`${x}-${y}`} cx={x + 0.5} cy={y + 0.5} r=".48" />,
@@ -53,12 +53,12 @@ export default function QrSticker() {
           )}
           {EYES.map(([x, y]) => (
             <g key={`${x}-${y}`}>
-              <rect x={x + 0.5} y={y + 0.5} width="6" height="6" rx="1.4" fill="none" stroke="#151210" />
+              <rect x={x + 0.5} y={y + 0.5} width="6" height="6" rx="1.4" className="qr-eye" />
               <rect x={x + 2} y={y + 2} width="3" height="3" rx=".8" />
             </g>
           ))}
         </g>
-        <rect className="qr-scan" width={S} height=".5" fill="#FF5739" />
+        <rect className="qr-scan" width={S} height=".5" />
       </g>
     </svg>
   )
