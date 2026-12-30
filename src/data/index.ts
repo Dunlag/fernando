@@ -702,7 +702,7 @@ export const DATA: Record<Lang, Copy> = {
         title: 'Qué hago',
         article: [
           'Llevo años creando experiencias — antes en directo, ahora en el navegador. La web es solo otro escenario donde montar el espectáculo.',
-          'Frontend|React y TypeScript, o HTML, CSS y JS a pelo, según pida el proyecto. Mira Work.',
+          'Frontend|React y TypeScript, o HTML, CSS y JS a pelo, según pida el proyecto. Mira Trabajo selecto.',
           'Diseño|UI/UX con carácter y animación (GSAP, Canvas): Two Black Cats, y el flujo de Claude Design a React de Toldos.',
           'Web de agencia|PHP, WordPress y PrestaShop en proyectos reales de cliente, montados primero en local con Docker.',
           'Herramientas|CLIs y TUIs en Go y Node, y un motor de vídeo propio. Mira Herramientas.',
@@ -959,7 +959,7 @@ export const DATA: Record<Lang, Copy> = {
         title: 'What I do',
         article: [
           "I've spent years crafting experiences — first live, now in the browser. The web is just another stage to put on the show.",
-          'Frontend|React and TypeScript, or bare HTML, CSS and JS, whatever the project asks for. See Work.',
+          'Frontend|React and TypeScript, or bare HTML, CSS and JS, whatever the project asks for. See Selected work.',
           'Design|UI/UX with character and motion (GSAP, Canvas): Two Black Cats, and the Claude Design to React flow behind Toldos.',
           'Agency web|PHP, WordPress and PrestaShop on real client projects, built locally with Docker first.',
           'Tools|CLIs and TUIs in Go and Node, plus a home-made video engine. See Tools.',
