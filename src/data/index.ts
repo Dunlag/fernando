@@ -54,6 +54,8 @@ export interface TopicCopy {
 export interface Copy {
   wall: {
     label: string
+    /** tab title on the wall; the Spanish one matches index.html */
+    pageTitle: string
     /** button that switches to the other language */
     switchTo: string
     switchLabel: string
@@ -99,11 +101,17 @@ export interface Copy {
     replyTo: string
     demo: string
     code: string
-    nextProject: string
-    nextTool: string
-    allTools: string
-    allProjects: string
     projects: string
+    problem: string
+    tech: string
+    tools: string
+    index: string
+    prevItem: string
+    navLabel: string
+    keysHint: string
+    newTab: string
+    noDemo: string
+    privateCode: string
     agency: string
     agencyNote: string
     offline: string
@@ -552,6 +560,7 @@ export const DATA: Record<Lang, Copy> = {
   es: {
     wall: {
       label: 'Portfolio de Fernando Pinilla. Pulsa cualquier panel para girarlo.',
+      pageTitle: 'Fernando Pinilla — Desarrollador web en Málaga · React, TypeScript y PHP',
       switchTo: 'EN',
       switchLabel: 'EN: switch to English',
       hint: 'Pulsa cualquier panel para girarlo',
@@ -599,11 +608,17 @@ export const DATA: Record<Lang, Copy> = {
       replyTo: 'Responder a',
       demo: 'Demo',
       code: 'Código',
-      nextProject: 'Siguiente proyecto',
-      nextTool: 'Siguiente herramienta',
-      allTools: 'Todas las herramientas',
-      allProjects: 'Todos los proyectos',
       projects: 'proyectos',
+      problem: 'El problema',
+      tech: 'Tecnologías',
+      tools: 'Herramientas',
+      index: 'Índice',
+      prevItem: 'Anterior',
+      navLabel: 'Recorrer las fichas',
+      keysHint: 'Teclado: ← → para pasar de ficha, Esc para cerrar',
+      newTab: 'Abre en una pestaña nueva',
+      noDemo: 'Sin demo pública',
+      privateCode: 'Código privado',
       agency: 'Trabajo de agencia',
       agencyNote:
         'Webs de cliente en PHP, WordPress y PrestaShop. Las desarrollo primero en local con Docker y luego las subo.',
@@ -802,6 +817,7 @@ export const DATA: Record<Lang, Copy> = {
   en: {
     wall: {
       label: "Fernando Pinilla's portfolio. Press any panel to flip it.",
+      pageTitle: 'Fernando Pinilla — Web developer in Málaga · React, TypeScript and PHP',
       switchTo: 'ES',
       switchLabel: 'ES: cambiar a español',
       hint: 'Press any panel to flip it',
@@ -849,11 +865,17 @@ export const DATA: Record<Lang, Copy> = {
       replyTo: 'Reply to',
       demo: 'Demo',
       code: 'Code',
-      nextProject: 'Next project',
-      nextTool: 'Next tool',
-      allTools: 'All tools',
-      allProjects: 'All projects',
       projects: 'projects',
+      problem: 'The problem',
+      tech: 'Technologies',
+      tools: 'Tools',
+      index: 'Index',
+      prevItem: 'Previous',
+      navLabel: 'Browse the cards',
+      keysHint: 'Keyboard: ← → to move between cards, Esc to close',
+      newTab: 'Opens in a new tab',
+      noDemo: 'No public demo',
+      privateCode: 'Private code',
       agency: 'Agency work',
       agencyNote:
         'Client sites in PHP, WordPress and PrestaShop. I build them locally with Docker first, then ship them.',

@@ -1,7 +1,7 @@
 import { EXP_COMMON, PROJECT_COPY, TOOL_COPY, TOOLS_COMMON } from '../data/index'
 import { href } from '../mural/route'
 import { useLang, useT } from '../store'
-import { External } from './Block'
+import { External } from './External'
 
 export function ToolList() {
   const lang = useLang()

@@ -1,25 +1,10 @@
 import type { ReactNode } from 'react'
+import { External } from './External'
 import { useDemo } from '../lib/demo'
 import type { Block, Control } from '../mural/topics'
 import { useT } from '../store'
 import { Board, Cycles, Jump, Landings, Pads, Play, Signal, Tempo } from './Demos'
 import Waveform from './Waveform'
-
-export function External({
-  url,
-  className = 'ext',
-  children,
-}: {
-  url: string
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <a className={className} href={url} target="_blank" rel="noopener noreferrer">
-      {children}
-    </a>
-  )
-}
 
 function Field({ kind }: { kind: 'email' | 'message' }) {
   const { ui } = useT()

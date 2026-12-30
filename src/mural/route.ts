@@ -39,13 +39,15 @@ export function parseHash(hash: string): Route | null {
 interface Entry {
   depth: number
   fromWall: boolean
+  /** hash of the entry below, to know whether Back already leads to the list */
+  prev?: string
 }
 let current: Entry = (history.state as Entry | null) ?? { depth: 0, fromWall: !parseHash(location.hash) }
 history.replaceState(current, '')
 
-window.addEventListener('hashchange', () => {
+window.addEventListener('hashchange', (e) => {
   const known = history.state as Entry | null
-  current = known ?? { ...current, depth: current.depth + 1 }
+  current = known ?? { ...current, depth: current.depth + 1, prev: e.oldURL ? new URL(e.oldURL).hash : undefined }
   if (!known) history.replaceState(current, '')
 })
 
@@ -61,6 +63,18 @@ export function closePanel() {
   current = { depth: 0, fromWall: true }
   history.replaceState(current, '', location.pathname + location.search)
   window.dispatchEvent(new HashChangeEvent('hashchange'))
+}
+
+/** Moves between cards without piling up history entries. */
+export function replacePanel(hash: string) {
+  history.replaceState(current, '', hash)
+  window.dispatchEvent(new HashChangeEvent('hashchange'))
+}
+
+/** Closing a card goes back to its list. */
+export function closeItem(topic: TopicId) {
+  if (current.prev === href(topic)) history.back()
+  else replacePanel(href(topic))
 }
 
 const subscribe = (onChange: () => void) => {

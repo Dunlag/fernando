@@ -54,17 +54,19 @@ describe('addresses', () => {
   })
 })
 
-it('puts the open view in the tab title, in the active language', async () => {
-  document.title = 'Base'
+it('puts the open view in the tab title, in the active language, on the wall too', async () => {
   render(<App />)
-  await go('#/trabajo')
-  expect(document.title).toBe('Trabajo selecto · Fernando Pinilla')
+  expect(document.title).toBe(DATA.es.wall.pageTitle)
   act(() => useStore.getState().setLang('en'))
+  expect(document.title).toBe(DATA.en.wall.pageTitle)
+  await go('#/trabajo')
   expect(document.title).toBe('Selected work · Fernando Pinilla')
+  act(() => useStore.getState().setLang('es'))
+  expect(document.title).toBe('Trabajo selecto · Fernando Pinilla')
   await go('#/github/spotify-cli')
   expect(document.title).toBe('spotify-cli · Fernando Pinilla')
   await go('')
-  expect(document.title).toBe('Base')
+  expect(document.title).toBe(DATA.es.wall.pageTitle)
 })
 
 it('lists projects newest first, and the work panel shows their shots in that order', () => {
@@ -132,5 +134,74 @@ describe('project index with 30 projects', () => {
     expect(pageCount(400, 400)).toBe(1)
     expect(pageCount(400 * 5 + 32 * 4, 400)).toBe(5)
     expect(pageCount(0, 0)).toBe(1)
+  })
+})
+
+describe('cards', () => {
+  const [first, second] = PROJECTS_COMMON
+  const last = PROJECTS_COMMON[PROJECTS_COMMON.length - 1]
+  const at = (id: string) => `#/trabajo/${id}`
+  const key = (name: string, target: Element | Window = window) =>
+    act(async () => void fireEvent.keyDown(target, { key: name }))
+  const click = (name: RegExp) => act(async () => void fireEvent.click(screen.getByRole('button', { name })))
+
+  it.each(['es', 'en'] as const)('move with arrows and buttons, close with Escape and say so (%s)', async (lang) => {
+    useStore.setState({ lang })
+    const { ui } = DATA[lang]
+    render(<App />)
+    await go(at(first.id))
+    expect(screen.getByText(ui.keysHint)).toBeTruthy()
+
+    await key('ArrowRight')
+    expect(location.hash).toBe(at(second.id))
+    await key('ArrowLeft')
+    await key('ArrowLeft')
+    expect(location.hash).toBe(at(last.id))
+    await click(new RegExp(`^${ui.next} →`))
+    expect(location.hash).toBe(at(first.id))
+    await click(new RegExp(`← ${ui.prevItem}`))
+    expect(location.hash).toBe(at(last.id))
+    await key('Escape')
+    await waitFor(() => expect(location.hash).toBe('#/trabajo'))
+    expect(document.querySelector('.ficha')).toBeNull()
+
+    await go(at(first.id))
+    await click(new RegExp(`${ui.close} ✕`))
+    await waitFor(() => expect(location.hash).toBe('#/trabajo'))
+  })
+
+  it('leave the keys alone in a text field or with a dialog open', async () => {
+    render(<App />)
+    await go(at(first.id))
+    const field = document.querySelector('.ficha')!.appendChild(document.createElement('input'))
+    await key('ArrowRight', field)
+    await key('Escape', field)
+    expect(location.hash).toBe(at(first.id))
+    field.remove()
+    document.querySelector('.ficha dialog')!.setAttribute('open', '')
+    await key('ArrowRight')
+    await key('Escape')
+    expect(location.hash).toBe(at(first.id))
+  })
+
+  it('offer only buttons on touch screens', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(pointer: coarse)',
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+    render(<App />)
+    await go(at(first.id))
+    expect(screen.queryByText(DATA.es.ui.keysHint)).toBeNull()
+    expect(screen.getByRole('button', { name: new RegExp(DATA.es.ui.prevItem) })).toBeTruthy()
+    vi.unstubAllGlobals()
+  })
+
+  it('show the credit note of a screenshot and the placeholder when there is none', async () => {
+    render(<App />)
+    await go('#/trabajo/sol-y-sombra')
+    expect(screen.getByText(PROJECT_COPY.es['sol-y-sombra'].note!)).toBeTruthy()
+    await go('#/github/poplienzo')
+    expect(screen.getByText(DATA.es.noShot)).toBeTruthy()
   })
 })

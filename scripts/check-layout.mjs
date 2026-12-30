@@ -99,7 +99,12 @@ for (const [w, h] of sizes)
           return res
         }
         const spread = document.querySelector('.spread')
-        const cells = spread ? spread.querySelectorAll('.back:not(.back--blank)') : document.querySelectorAll('.tile')
+        const card = spread?.querySelector('.ficha')
+        const cells = card
+          ? []
+          : spread
+            ? spread.querySelectorAll('.back:not(.back--blank)')
+            : document.querySelectorAll('.tile')
         for (const c of cells) {
           // photos and the home tiles' transformed type overflow on purpose; content cells must not scroll
           if (spread && (c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight + 1))
@@ -129,7 +134,21 @@ for (const [w, h] of sizes)
               out.push(`cut control in ${c.dataset.area} <${el.tagName}> ${el.textContent.trim().slice(0, 20)}`)
           }
         }
-        if (spread) {
+        if (card) {
+          // on wide screens everything fits; on phones the card scrolls and the buttons stay in view
+          if (innerWidth > 760)
+            for (const part of card.querySelectorAll(
+              '.ficha-shot, .ficha-title, .ficha-tech, .ficha-links, .ficha-nav',
+            ))
+              if (part.scrollHeight > part.clientHeight + 1 || part.scrollWidth > part.clientWidth + 1)
+                out.push(`card overflow ${part.className} ${part.scrollHeight - part.clientHeight}h`)
+          if (card.scrollWidth > card.clientWidth + 1) out.push('card scrolls sideways')
+          for (const el of card.querySelectorAll('.ficha-nav button')) {
+            const r = el.getBoundingClientRect()
+            if (r.bottom > innerHeight + 1 || r.right > innerWidth + 1 || r.top < 0)
+              out.push(`card button out of view ${el.textContent}`)
+          }
+        } else if (spread) {
           const prose = spread.querySelector('.prose'),
             p = prose.getBoundingClientRect()
           for (const [t, r] of texts(prose))
@@ -210,6 +229,71 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   await page.keyboard.press('Escape')
   await check('audio stops on leaving', () => window.contexts[0].state === 'closed')
   await page.close()
+}
+// Cards by keyboard, the ASCII entrance and transition, and reduced motion
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 }, reducedMotion })
+  const chunks = []
+  page.on('request', (r) => r.url().includes('/ascii-') && chunks.push(r.url()))
+  page.on(
+    'console',
+    (m) => ['error', 'warning'].includes(m.type()) && problems.push(`${reducedMotion} console: ${m.text()}`),
+  )
+  page.on('pageerror', (e) => problems.push(`${reducedMotion} pageerror: ${e.message}`))
+  const expect = async (name, fn) => {
+    try {
+      await page.waitForFunction(fn, null, { timeout: 4000 })
+    } catch {
+      problems.push(`${reducedMotion}: ${name}`)
+    }
+  }
+  const moving = reducedMotion === 'no-preference'
+  await page.goto(BASE)
+  if (moving) await expect('entrance is drawn', () => document.querySelector('canvas.ascii-overlay'))
+  else if (await page.$('canvas, .intro-cover')) problems.push('entrance with reduced motion')
+  if (moving) await page.keyboard.press('Shift')
+  await expect('a key skips the entrance', () => !document.querySelector('.ascii-overlay, .intro-cover'))
+  await page.reload()
+  await page.waitForTimeout(300)
+  if (await page.$('.ascii-overlay, .intro-cover')) problems.push(`${reducedMotion}: entrance twice in a session`)
+  await page.click('.tile[data-area="work"]')
+  if (moving) await expect('transition runs with the flip', () => document.querySelector('canvas.ascii-overlay'))
+  else if (await page.$('canvas')) problems.push('transition with reduced motion')
+  if (!moving && chunks.length) problems.push('reduced motion downloads the ASCII chunk')
+  await expect('transition ends', () => !document.querySelector('canvas'))
+  await page.click('.prose a[href^="#/trabajo/"]')
+  await expect('card focuses Close', () => document.activeElement?.closest('.ficha-nav'))
+  const first = await page.evaluate(() => location.hash)
+  await page.keyboard.press('ArrowRight')
+  await page.waitForFunction((h) => location.hash !== h, first)
+  await page.keyboard.press('ArrowLeft')
+  await page.waitForFunction((h) => location.hash === h, first)
+  await page.click('.ficha-meta .chip')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Escape')
+  await expect(
+    'Escape only closes the index',
+    () => !document.querySelector('dialog[open]') && document.querySelector('.ficha'),
+  )
+  if ((await page.evaluate(() => location.hash)) !== first) problems.push('arrows act with the index open')
+  await page.keyboard.press('Escape')
+  await expect('Escape goes back to the list', () => location.hash === '#/trabajo' && !document.querySelector('.ficha'))
+  await page.goBack()
+  await expect('Back from the list reaches the wall', () => !document.querySelector('.spread'))
+  await page.goto(BASE + '#/trabajo/sol-y-sombra')
+  await page.evaluate(() => sessionStorage.clear())
+  await page.reload()
+  await page.waitForTimeout(300)
+  if (await page.$('.ascii-overlay, .intro-cover')) problems.push(`${reducedMotion}: entrance on a direct link`)
+  await page.close()
+}
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  const page = await context.newPage()
+  await page.goto(BASE + '#/trabajo/sol-y-sombra')
+  if (await page.$('.ficha-hint')) problems.push('touch screen mentions keys')
+  if ((await page.$$('.ficha-nav button')).length < 3) problems.push('touch screen lacks buttons')
+  await context.close()
 }
 await browser.close()
 await server.close()

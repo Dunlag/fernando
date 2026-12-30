@@ -129,12 +129,18 @@ input, textarea, a {
   display: none;
 }
 
-.intro-cover {
+.intro-cover,
+.ascii-overlay {
   position: fixed;
   inset: 0;
-  background: transparent;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   z-index: 20;
+}
+
+.intro-cover {
+  background: var(--ink);
 }
 
 .col {
@@ -380,24 +386,33 @@ input, textarea, a {
   line-height: 1;
 }
 
-.barcode {
-  width: 90%;
-  height: 33%;
-  background: repeating-linear-gradient(
-    to right,
-    var(--ink) 0% 1%,
-    transparent 1% 2%,
-    var(--ink) 2% 2.4%,
-    transparent 2.4% 3%,
-    var(--ink) 3% 5.2%,
-    transparent 5.2% 6%,
-    var(--ink) 6% 6.5%,
-    transparent 6.5% 8%,
-    var(--ink) 8% 10%,
-    transparent 10% 11%,
-    var(--ink) 11% 11.5%,
-    transparent 11.5% 12.4%
-  );
+.qr {
+  flex: 1;
+  min-height: 0;
+  align-self: stretch;
+  margin: 2cqh 6cqw 3cqh;
+}
+
+.qr-scan {
+  opacity: 0;
+}
+
+.tile--github:is(:hover, :focus-visible) .qr-scan {
+  animation: scan 2.4s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+
+@keyframes scan {
+  15%,
+  85% {
+    opacity: 0.9;
+  }
+  from {
+    transform: translateY(-10%);
+  }
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
 }
 
 /* 10 years */
@@ -466,27 +481,6 @@ input, textarea, a {
   .tile--stack:hover .symbol svg {
     transform: scale(0.9) rotate(-6deg);
   }
-}
-
-/* Intro cover masks */
-.mask {
-  container-type: size;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  min-width: 0;
-  min-height: 0;
-  color: var(--ink);
-  backface-visibility: hidden;
-}
-
-.mask-mark {
-  font-family: 'Flyer', Arial, sans-serif;
-  font-weight: 400;
-  font-size: min(55cqw, 65cqh);
-  line-height: 1;
-  user-select: none;
 }
 
 /* Spread backing cells */
@@ -1216,10 +1210,6 @@ input, textarea, a {
   visibility: hidden;
 }
 
-.ascii-slot {
-  display: none;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1292,42 +1282,381 @@ input, textarea, a {
   border: 1px solid var(--ink);
 }
 
-.card > * {
-  break-inside: avoid;
+/* Full-screen card */
+.ficha {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 2px;
+  grid-template-columns: 7fr 5fr;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas:
+    'shot title'
+    'shot problem'
+    'shot tech'
+    'shot links'
+    'nav nav';
+  background: var(--ink);
 }
 
-.card .entry-heading {
-  margin-top: 0;
+.ficha > * {
+  min-width: 0;
+  margin: 0;
 }
 
-.card-shot {
+.ficha-title,
+.ficha-problem,
+.ficha-tech {
+  padding: clamp(10px, min(1.6vw, 2.4vh), 24px);
+}
+
+.ficha h3 {
+  margin: 0;
+  font: 700 13px/1 'Sans', Arial, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ficha-shot {
+  grid-area: shot;
   display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ficha-shot img,
+.ficha-noshot {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+/* the whole screenshot, never cropped */
+.ficha-shot img {
+  object-fit: contain;
+}
+
+.ficha-noshot {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: min(40cqh, 56cqw);
-  object-fit: cover;
-  object-position: top;
-  border: 1px solid var(--ink);
-  margin: 0.5em 0;
+  gap: 16px;
+  padding: 16px;
+  overflow: hidden;
+  background: var(--paper);
   text-align: center;
+  font: 400 clamp(30px, min(7vw, 14vh), 120px) / 0.95 'Flyer', Arial, sans-serif;
+  text-transform: uppercase;
 }
 
-.card-links {
+.ficha-noshot small {
+  font: 600 15px 'Sans', Arial, sans-serif;
+  text-transform: none;
+}
+
+.ficha-shot figcaption {
+  padding: 6px 12px;
+  background: var(--paper);
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.ficha-title {
+  grid-area: title;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 2vh, 24px);
+  background: var(--tile-bg);
+}
+
+.ficha-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5em;
-  margin-top: 0.6em;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
 }
 
-.card-links .ext,
-.entry-row .ext {
-  font-size: 0.82em;
-  --tile-bg: var(--paper);
+.ficha-title h2 {
+  margin: 0;
+  font: 400 clamp(36px, min(6.4vw, 11vh), 112px) / 1.06 'Flyer', Arial, sans-serif;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.ficha-problem {
+  grid-area: problem;
+  overflow: auto;
+  background: var(--paper);
+}
+
+.ficha-problem p {
+  max-width: 32ch;
+  margin: 10px 0 0;
+  font: 500 clamp(16px, min(1.75vw, 3.2vh), 28px) / 1.25 'Sans', Arial, sans-serif;
+}
+
+.ficha-tech {
+  grid-area: tech;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ficha-tech h3 {
+  width: 100%;
+}
+
+.tag {
+  border: 1.5px solid var(--paper);
+  border-radius: 4px;
+  padding: 6px 10px;
+  font: 700 14px/1 'Sans', Arial, sans-serif;
+}
+
+.tag--missing {
+  border-style: dashed;
+}
+
+.ficha-links {
+  grid-area: links;
+  display: flex;
+  gap: 2px;
+}
+
+.act {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: clamp(10px, min(1.6vw, 2vh), 22px);
+  text-decoration: none;
+  font: 600 14px/1.2 'Sans', Arial, sans-serif;
+}
+
+.act b {
+  font: 400 clamp(26px, min(3.4vw, 6vh), 54px) / 1 'Flyer', Arial, sans-serif;
+  text-transform: uppercase;
+}
+
+.act--demo {
+  background: var(--blue);
+}
+
+.act--code {
+  background: var(--pink);
+}
+
+.act:hover b,
+.act:focus-visible b {
+  text-decoration: underline;
+}
+
+.ficha-nav {
+  grid-area: nav;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--paper);
+}
+
+.ficha-hint {
+  margin: 0 0 0 auto;
+  font-weight: 620;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  background: var(--paper);
+  font: 700 15px 'Sans', Arial, sans-serif;
+  cursor: pointer;
+}
+
+.chip--next {
+  background: var(--orange);
+}
+
+.chip:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ficha-nav .lang-switch {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.ficha :focus-visible,
+.ficha dialog :focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.ficha-tech :focus-visible,
+.ficha-shot :focus-visible {
+  outline-color: var(--paper);
+}
+
+.ficha dialog {
+  width: min(1100px, 94vw);
+  max-height: 88dvh;
+  border: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.ficha dialog::backdrop {
+  background: #151210cc;
+}
+
+.ficha dialog header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.ficha dialog h2 {
+  margin: 0;
+  font: 400 36px/1 'Flyer', Arial, sans-serif;
+  text-transform: uppercase;
+}
+
+.ficha dialog ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--ink);
+}
+
+.ficha dialog li button {
+  width: 100%;
+  height: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  background: var(--paper);
+  text-align: left;
+  font-weight: 600;
+}
+
+.ficha dialog li button:hover,
+.ficha dialog li button[aria-current] {
+  background: var(--pink);
+}
+
+.flip {
+  animation: flip 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes flip {
+  from {
+    transform: perspective(900px) rotateX(-70deg);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .ficha {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .ficha > * {
+    flex-shrink: 0;
+  }
+
+  .ficha-shot {
+    height: 32dvh;
+  }
+
+  .ficha-problem {
+    flex-grow: 1;
+    overflow: visible;
+  }
+
+  .ficha-nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .ficha-nav .chip {
+    flex: 1;
+    padding: 0 8px;
+  }
+
+  .ficha-hint {
+    width: 100%;
+    font-size: 13px;
+  }
+}
+
+/* short landscape screens */
+@media (max-height: 500px) and (min-width: 761px) {
+  .ficha-title h2 {
+    font-size: 34px;
+  }
+
+  .ficha-title,
+  .ficha-problem,
+  .ficha-tech,
+  .act {
+    padding: 8px 12px;
+  }
+
+  .act b {
+    font-size: 22px;
+  }
+
+  .ficha-problem p {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+
+  .chip,
+  .ficha-nav .lang-switch {
+    min-height: 34px;
+  }
+}
+
+@media (max-width: 360px) {
+  .ficha-nav .chip {
+    font-size: 13px;
+  }
 }
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  .flip,
+  .qr-scan {
+    animation: none !important;
+  }
+
   *, *::before, *::after {
     transition-duration: 0.001ms !important;
     animation-duration: 0.001ms !important;

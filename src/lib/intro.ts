@@ -1,61 +1,42 @@
-import { AREAS, COL_GROUPS, COLORS, media, REDUCED } from '../mural/geometry'
+import { media, REDUCED } from '../mural/geometry'
 
-const MARKS = ['F', '✳', 'P', 'V', '/', '01', '+', '02', '≋', '03', '•', '×', '!']
+type Ascii = typeof import('./ascii')
 
-/** First visit of the session: a cover of printed masks flips away. Any input or resize skips it. */
-export function runIntro(tiles: HTMLElement[]): (() => void) | undefined {
-  if (media(REDUCED) || !tiles[0]?.animate) return
+/** The animations chunk, once loaded. Stays undefined with reduced motion or without canvas. */
+export let ascii: Ascii | undefined
+
+export async function loadAscii(): Promise<Ascii | undefined> {
+  if (media(REDUCED) || !window.CanvasRenderingContext2D) return
+  ascii ??= await import('./ascii')
+  return ascii
+}
+
+/** First visit of the session: ASCII entrance. Any key or touch skips it. */
+export function runIntro(tiles: HTMLElement[]): () => void {
+  let cancel = () => {}
+  if (media(REDUCED) || !window.CanvasRenderingContext2D) return cancel
   try {
-    if (sessionStorage.getItem('fp_printed')) return
+    if (sessionStorage.getItem('fp_printed')) {
+      void loadAscii()
+      return cancel
+    }
     sessionStorage.setItem('fp_printed', '1')
   } catch {}
-
-  const cover = document.createElement('div')
-  cover.className = 'intro-cover grid-layer'
-  cover.setAttribute('aria-hidden', 'true')
-  const masks: HTMLElement[] = []
-  COL_GROUPS.forEach((indices, c) => {
-    const col = cover.appendChild(document.createElement('div'))
-    col.className = `col col-${c + 1}`
-    for (const i of indices) {
-      const mask = col.appendChild(document.createElement('div'))
-      mask.className = `mask tile--${COLORS[(3 * i + 4) % 13]}`
-      mask.dataset.area = AREAS[i]
-      const mark = mask.appendChild(document.createElement('span'))
-      mark.className = 'mask-mark'
-      mark.textContent = MARKS[i]
-      masks[i] = mask
-    }
-  })
-  document.body.appendChild(cover)
-
-  const score = tiles.map((el) => {
-    const r = el.getBoundingClientRect()
-    return r.left / innerWidth + 0.65 * (r.top / innerHeight)
-  })
-  const order = tiles.map((_, i) => i).sort((a, b) => score[a] - score[b] || a - b)
-  const anims = order.flatMap((i, j) => {
-    const delay = 135 + 68 * j
-    const axis = i % 2 === 0 ? 'Y' : 'X'
-    const at = (deg: number) => ({ transform: `perspective(1100px) rotate${axis}(${deg}deg)` })
-    return [
-      masks[i].animate([at(0), at(90)], { delay, duration: 200, easing: 'ease-in', fill: 'both' }),
-      tiles[i].animate([at(-90), at(0)], {
-        delay: delay + 200,
-        duration: 360,
-        easing: 'cubic-bezier(0.14, 0.82, 0.25, 1)',
-        fill: 'backwards',
-      }),
-    ]
-  })
-
-  const events = ['keydown', 'pointerdown', 'resize', 'hashchange']
-  const finish = () => {
-    events.forEach((e) => window.removeEventListener(e, finish, true))
-    anims.forEach((a) => a.cancel())
+  // hides the wall while the chunk arrives, so it does not flash before the blueprint
+  const cover = document.body.appendChild(document.createElement('div'))
+  cover.className = 'intro-cover'
+  let skipped = false
+  const skip = () => {
+    skipped = true
     cover.remove()
   }
-  events.forEach((e) => window.addEventListener(e, finish, true))
-  Promise.all(anims.map((a) => a.finished)).then(finish, () => {})
-  return finish
+  const events = ['keydown', 'pointerdown']
+  events.forEach((e) => window.addEventListener(e, skip, { capture: true, once: true }))
+  cancel = skip
+  void loadAscii().then((module) => {
+    events.forEach((e) => window.removeEventListener(e, skip, true))
+    if (module && !skipped) cancel = module.entrance(tiles, () => {})
+    cover.remove()
+  }, skip)
+  return () => cancel()
 }

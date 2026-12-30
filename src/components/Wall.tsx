@@ -4,9 +4,8 @@ import { useLang } from '../store'
 import { AREAS, COL_GROUPS } from '../mural/geometry'
 import { HOME, openPanel } from '../mural/route'
 import { projectCount } from '../mural/topics'
-import AsciiSlot from './AsciiSlot'
 import LangSwitch from './LangSwitch'
-import QrMark from './QrMark'
+import QrSticker from './QrSticker'
 import Waveform from './Waveform'
 
 const A = import.meta.env.BASE_URL + 'assets/about/'
@@ -128,7 +127,7 @@ const Wall = forwardRef<HTMLElement>(function Wall(_, ref) {
       'tile--pink tile--github',
       <>
         <span>GitHub</span>
-        <QrMark />
+        <QrSticker />
       </>,
     ),
     panel(
@@ -161,7 +160,6 @@ const Wall = forwardRef<HTMLElement>(function Wall(_, ref) {
           {c === 0 && <LangSwitch />}
         </div>
       ))}
-      <AsciiSlot name="intro" />
     </main>
   )
 })

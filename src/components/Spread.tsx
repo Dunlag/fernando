@@ -1,28 +1,20 @@
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, type FormEvent } from 'react'
 import { CONTACT, DATA } from '../data/index'
 import { stop, useDemo } from '../lib/demo'
 import { fitText } from '../lib/fit'
 import { cascade, fade, flip, whenDone } from '../lib/flip'
+import { ascii } from '../lib/intro'
+import { useMedia } from '../lib/useMedia'
 import { allocate, AREAS, COL_GROUPS, COLORS, freeCells, media, placement, PORTRAIT, REDUCED } from '../mural/geometry'
 import { closePanel, type Route } from '../mural/route'
 import { blocksFor, viewTitle } from '../mural/topics'
 import { useLang } from '../store'
-import AsciiSlot from './AsciiSlot'
-import BlockView, { External } from './Block'
+import BlockView from './Block'
+import { External } from './External'
 import { LabList, PathList, ToolList } from './Lists'
 import ProjectIndex from './ProjectIndex'
-import { ProjectSheet, ToolSheet } from './Cards'
+import Ficha from './Ficha'
 import Sheet from './Sheet'
-
-const usePortrait = () =>
-  useSyncExternalStore(
-    (onChange) => {
-      const mq = window.matchMedia?.(PORTRAIT)
-      mq?.addEventListener('change', onChange)
-      return () => mq?.removeEventListener('change', onChange)
-    },
-    () => media(PORTRAIT),
-  )
 
 function send(event: FormEvent<HTMLFormElement>, ui: (typeof DATA)['es']['ui']) {
   event.preventDefault()
@@ -51,11 +43,12 @@ interface Props {
 export default function Spread({ route, s, closing, animate, onClosed }: Props) {
   const lang = useLang()
   const t = DATA[lang]
-  const portrait = usePortrait()
+  const portrait = useMedia(PORTRAIT)
   const root = useRef<HTMLElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
   const opened = useRef(false)
-  const viewKey = `${route.topic}/${route.project ?? route.tool ?? ''}`
+  const item = route.project ?? route.tool
+  const viewKey = `${route.topic}/${item ?? ''}`
 
   const { cols, sheet } = placement(s, portrait)
   const cells = freeCells(s, portrait)
@@ -66,12 +59,12 @@ export default function Spread({ route, s, closing, animate, onClosed }: Props) 
   // Opening, switching topic and closing
   useLayoutEffect(() => {
     const wallEl = document.querySelector<HTMLElement>('.wall')!
-    const sheetEl = root.current!.querySelector('.sheet')!
+    const sheetEl = root.current!.querySelector('.sheet')
     const byIndex = (from: HTMLElement, selector: string) =>
       [...from.querySelectorAll<HTMLElement>(selector)].sort((a, b) => Number(a.dataset.i) - Number(b.dataset.i))
     const tiles = byIndex(wallEl, '.tile')
     const backs = byIndex(root.current!, '.back')
-    const still = media(REDUCED) || !sheetEl.animate
+    const still = media(REDUCED) || !root.current!.animate
     const first = !opened.current
     opened.current = true
     wallEl.inert = true
@@ -79,7 +72,15 @@ export default function Spread({ route, s, closing, animate, onClosed }: Props) 
     const covered = () => wallEl.classList.add('wall--covered')
     let anims: Animation[] = []
     let done = covered
-    if (closing) {
+    let stopRipple: (() => void) | undefined
+    if (item || !sheetEl) {
+      // a full-screen card animates itself with CSS; only leaving for the wall needs a fade
+      if (!closing) return covered()
+      wallEl.classList.remove('wall--covered')
+      if (still) return onClosed()
+      anims = [fade(root.current!, 1, 0, { duration: 180, fill: 'forwards' })]
+      done = onClosed
+    } else if (closing) {
       wallEl.classList.remove('wall--covered')
       if (still) return onClosed()
       const rects = tiles.map((el) => el.getBoundingClientRect())
@@ -94,6 +95,7 @@ export default function Spread({ route, s, closing, animate, onClosed }: Props) 
           fade(sheetEl, 0, 1, { delay: 380, duration: 270, fill: 'backwards' }),
           ...flip(tiles, backs, rects, s, false),
         ]
+        stopRipple = ascii?.ripple(tiles, rects, s)
       } else {
         anims = [fade(sheetEl, 0, 1, { duration: 320, fill: 'backwards' }), ...cascade(backs.filter((_, i) => i !== s))]
       }
@@ -102,7 +104,10 @@ export default function Spread({ route, s, closing, animate, onClosed }: Props) 
       if (!closing) anims.forEach((a) => a.cancel())
       done()
     })
-    return () => anims.forEach((a) => a.cancel())
+    return () => {
+      anims.forEach((a) => a.cancel())
+      stopRipple?.()
+    }
   }, [viewKey, closing]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hand the wall back and return focus to the panel that was open
@@ -119,14 +124,17 @@ export default function Spread({ route, s, closing, animate, onClosed }: Props) 
   useEffect(() => stop, [viewKey, closing])
   useEffect(() => {
     const hidden = () => document.hidden && stop()
-    const escape = (e: KeyboardEvent) => e.key === 'Escape' && closePanel()
     document.addEventListener('visibilitychange', hidden)
-    window.addEventListener('keydown', escape)
-    return () => {
-      document.removeEventListener('visibilitychange', hidden)
-      window.removeEventListener('keydown', escape)
-    }
+    return () => document.removeEventListener('visibilitychange', hidden)
   }, [])
+
+  // a card handles its own keys
+  useEffect(() => {
+    if (item) return
+    const escape = (e: KeyboardEvent) => e.key === 'Escape' && closePanel()
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  }, [item])
 
   useLayoutEffect(() => {
     const el = root.current!
@@ -137,6 +145,13 @@ export default function Spread({ route, s, closing, animate, onClosed }: Props) 
     void document.fonts?.ready.then(fit)
     return () => window.removeEventListener('resize', later)
   }, [viewKey, lang, portrait])
+
+  if (item)
+    return (
+      <section className="spread" ref={root} aria-label={title}>
+        <Ficha route={route} />
+      </section>
+    )
 
   return (
     <section className="spread grid-layer" ref={root} data-cols={cols} data-sheet={sheet} aria-label={title}>
@@ -176,42 +191,33 @@ export default function Spread({ route, s, closing, animate, onClosed }: Props) 
         </div>
       ))}
       <Sheet key={`${viewKey}-${lang}`} label={title}>
-        {route.project ? (
-          <ProjectSheet id={route.project} />
-        ) : route.tool ? (
-          <ToolSheet id={route.tool} />
-        ) : (
-          <>
-            {c.article.map((paragraph) => {
-              const [head, body] = paragraph.split('|')
-              return (
-                <p key={paragraph}>
-                  {body ? (
-                    <>
-                      <strong className="subhead">{head}</strong>
-                      {body}
-                    </>
-                  ) : (
-                    head
-                  )}
-                </p>
-              )
-            })}
-            {route.topic === 'trabajo' && <ProjectIndex />}
-            {route.topic === 'trayectoria' && <PathList />}
-            {route.topic === 'github' && <ToolList />}
-            {route.topic === 'fuera' && <LabList />}
-            {route.topic === 'contacto' && (
-              <p>
-                <External className="" url={`mailto:${CONTACT.email}`}>
-                  {CONTACT.email}
-                </External>
-              </p>
-            )}
-          </>
+        {c.article.map((paragraph) => {
+          const [head, body] = paragraph.split('|')
+          return (
+            <p key={paragraph}>
+              {body ? (
+                <>
+                  <strong className="subhead">{head}</strong>
+                  {body}
+                </>
+              ) : (
+                head
+              )}
+            </p>
+          )
+        })}
+        {route.topic === 'trabajo' && <ProjectIndex />}
+        {route.topic === 'trayectoria' && <PathList />}
+        {route.topic === 'github' && <ToolList />}
+        {route.topic === 'fuera' && <LabList />}
+        {route.topic === 'contacto' && (
+          <p>
+            <External className="" url={`mailto:${CONTACT.email}`}>
+              {CONTACT.email}
+            </External>
+          </p>
         )}
       </Sheet>
-      <AsciiSlot name="transition" />
     </section>
   )
 }

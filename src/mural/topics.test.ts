@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { CONTACT, CV_URL, PROJECTS_COMMON, TOOLS_COMMON, type TopicId } from '../data/index'
+import { CONTACT, CV_URL, type TopicId } from '../data/index'
 import { allocate, freeCells } from './geometry'
 import { HOME, type Route } from './route'
 import { blocksFor, type Block } from './topics'
 
-const routes: Route[] = [
-  ...(Object.keys(HOME) as TopicId[]).map((topic) => ({ topic })),
-  ...PROJECTS_COMMON.map((p) => ({ topic: 'trabajo' as const, project: p.id })),
-  ...TOOLS_COMMON.map((t) => ({ topic: 'github' as const, tool: t.id })),
-]
+const routes: Route[] = (Object.keys(HOME) as TopicId[]).map((topic) => ({ topic }))
 const panels = Array.from({ length: 13 }, (_, s) => s)
 const interactive: Block['type'][] = [
   'link',
@@ -26,7 +22,7 @@ const interactive: Block['type'][] = [
 ]
 
 describe.each(['es', 'en'] as const)('blocks (%s)', (lang) => {
-  it.each(routes)('$topic $project $tool keeps every essential block on any panel and format', (route) => {
+  it.each(routes)('$topic keeps every essential block on any panel and format', (route) => {
     const blocks = blocksFor(route, lang)
     expect(blocks.filter((b) => interactive.includes(b.type) && !b.essential)).toEqual([])
     const essential = blocks.filter((b) => b.essential)

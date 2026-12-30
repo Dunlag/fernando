@@ -1,7 +1,7 @@
 import { AGENCY, PROJECT_COPY, PROJECTS_COMMON, type Project } from '../data/index'
 import { href } from '../mural/route'
 import { useLang, useT } from '../store'
-import { External } from './Block'
+import { External } from './External'
 
 /** Every project (paged by the reading sheet) plus the agency sites. */
 export default function ProjectIndex({ projects = PROJECTS_COMMON }: { projects?: readonly Project[] }) {

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Spread from './components/Spread'
 import Wall from './components/Wall'
-import { runIntro } from './lib/intro'
+import { DATA } from './data/index'
+import { loadAscii, runIntro } from './lib/intro'
 import { viewTitle } from './mural/topics'
 import { useLang } from './store'
 import { HOME, parseHash, useHash, type Route } from './mural/route'
@@ -26,17 +27,18 @@ export default function App() {
   }
   const onClosed = useCallback(() => setView(null), [])
 
-  // the tab names the open panel in the active language, and goes back to the page title on the wall
+  // the tab follows the open view and the active language
   const lang = useLang()
-  const pageTitle = useRef(document.title)
   const panelTitle = route && viewTitle(route, lang)
   useEffect(() => {
-    document.title = panelTitle ? `${panelTitle} · Fernando Pinilla` : pageTitle.current
-  }, [panelTitle])
+    document.title = panelTitle ? `${panelTitle} · Fernando Pinilla` : DATA[lang].wall.pageTitle
+  }, [panelTitle, lang])
 
   const deepLink = useRef(view !== null)
   useEffect(() => {
     if (!deepLink.current) return runIntro([...wall.current!.querySelectorAll<HTMLElement>('.tile')])
+    // no entrance on a direct link, but the transition should still be ready
+    void loadAscii()
   }, [])
 
   return (
