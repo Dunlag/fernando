@@ -1,6 +1,15 @@
 import { createHash } from 'node:crypto'
 import { defineConfig, type Plugin } from 'vitest/config'
 import react from '@vitejs/plugin-react'
+import { applyPalette, PALETTES } from './src/data/palettes.ts'
+
+// Picks the colours before the first paint: an inline script at the end of <head>, hashed by the CSP below
+const palette = (): Plugin => ({
+  name: 'palette',
+  transformIndexHtml: () => [
+    { tag: 'script', children: `(${applyPalette})(${JSON.stringify(PALETTES)})`, injectTo: 'head' },
+  ],
+})
 
 // Build-only CSP: the dev server needs inline scripts (React refresh preamble) that a strict policy would block.
 // Hashes every inline <script> of the final HTML so no 'unsafe-inline' is needed for scripts.
@@ -16,8 +25,8 @@ const csp = (): Plugin => ({
       const policy = [
         "default-src 'self'",
         `script-src 'self' ${hashes.join(' ')}`,
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        'font-src https://fonts.gstatic.com',
+        "style-src 'self'",
+        "font-src 'self'",
         "img-src 'self' data:",
         "connect-src 'self'",
         "base-uri 'self'",
@@ -30,7 +39,7 @@ const csp = (): Plugin => ({
 })
 
 export default defineConfig({
-  plugins: [react(), csp()],
+  plugins: [react(), palette(), csp()],
   base: '/fernando/',
   test: { environment: 'jsdom' },
 })
